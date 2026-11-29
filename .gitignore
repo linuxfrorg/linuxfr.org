@@ -20,3 +20,5 @@
 /vendor/bundle
 /.env
 /docker-compose.*.yaml
+/deployment/linuxfr-board/target
+/lib/linuxfr_diff/target

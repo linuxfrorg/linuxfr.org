@@ -1,48 +1,32 @@
-FROM docker.io/debian:bullseye-slim
+FROM docker.io/library/rust:1-slim-trixie AS build
 
 LABEL org.opencontainers.image.title="Board for LinuxFr.org"
-LABEL org.opencontainers.image.description="Users of the LinuxFr.org website can chat on a space called the board (« la tribune » in french). \
-This Ruby daemon notifies the users when something is said with Server-Sent Event / EventSource."
-LABEL org.opencontainers.image.source="https://github.com/linuxfrorg/board-sse-linuxfr.org"
-LABEL org.opencontainers.image.url="https://github.com/linuxfrorg/board-sse-linuxfr.org"
+LABEL org.opencontainers.image.description="SSE and Redis board daemon for LinuxFr.org"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
-LABEL org.opencontainers.image.version="1-ruby2-bullseye"
-LABEL org.opencontainers.image.authors="Adrien Dorsaz <adrien@adorsaz.ch>"
+
+WORKDIR /src
+COPY Cargo.toml ./
+COPY src ./src
+RUN cargo build --release --locked 2>/dev/null || cargo build --release
+
+FROM docker.io/debian:trixie-slim
 
 ARG UID=1200
 
-RUN printf '%s\n' \
-  'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
-  'deb [check-valid-until=no] http://archive.debian.org/debian bullseye-updates main' \
-  'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260903T220410Z bullseye-security main' \
-  > /etc/apt/sources.list
-
-RUN \
-  set -eux; \
-  IFS=$'\n\t'; \
+RUN set -eux; \
   apt-get update; \
-  # Install dependencies \
-  # and add curl to be used by the healthcheck defined in compose.yaml \
-  apt-get install -y --no-install-recommends \
-    build-essential git ruby ruby-dev \
-    curl; \
+  apt-get install -y --no-install-recommends curl ca-certificates; \
   apt-get clean; \
-  rm -rf /var/lib/apt/lists/*;
+  rm -rf /var/lib/apt/lists/*; \
+  mkdir -p /linuxfr-board; \
+  chown -R ${UID}:0 /linuxfr-board; \
+  chmod -R 770 /linuxfr-board
 
 USER ${UID}
 WORKDIR /linuxfr-board
-ENV HOME=/linuxfr-board
-ENV GEM_HOME=/linuxfr-board/.gem
-ENV PATH=/bin:/usr/bin:/linuxfr-board/.gem/bin
 
-# Install board-linuxfr
-RUN gem install board-linuxfr -v '~> 0.1.3'
+COPY --from=build --chown=${UID}:0 --chmod=770 /src/target/release/linuxfr-board .
 
-# Clean development dependencies
-USER 0
-RUN apt-get purge --autoremove -y build-essential ruby-dev
-
-USER ${UID}
 EXPOSE 9000
 
-CMD ["board-linuxfr"]
+CMD ["./linuxfr-board"]

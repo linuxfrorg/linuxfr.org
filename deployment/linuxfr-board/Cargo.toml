@@ -1,0 +1,12 @@
+[package]
+name = "linuxfr-board"
+version = "0.2.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "SSE board daemon for LinuxFr.org"
+
+[dependencies]
+axum = "0.8"
+futures-util = "0.3"
+tokio = { version = "1", features = ["net", "rt-multi-thread", "macros", "sync", "time", "io-util", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }

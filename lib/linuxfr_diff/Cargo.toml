@@ -1,0 +1,13 @@
+[package]
+name = "linuxfr_diff"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "Native word-diff library for LinuxFr.org"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+html-escape = "0.2"
+similar = "2.7"
