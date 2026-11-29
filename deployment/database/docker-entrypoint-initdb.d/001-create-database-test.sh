@@ -1,7 +1,7 @@
-#/usr/bin/env sh
+#!/usr/bin/env sh
 
-set -euo pipefail
-IFS=$'\n\t'
+set -eu
+IFS=$(printf '\n\t')
 
 mysql -uroot -hlocalhost -p"${MYSQL_ROOT_PASSWORD}" <<EOSQL
   CREATE USER IF NOT EXISTS '${MYSQL_TEST_USER}'@'%' IDENTIFIED BY '${MYSQL_TEST_PASSWORD}';
