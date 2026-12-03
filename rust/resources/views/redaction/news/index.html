@@ -1,0 +1,18 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Nouvelles dépêches - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Nouvelles dépêches</h1>
+
+{% if news | length == 0 %}
+  Aucune dépêche dans l’espace de rédaction.
+{% else %}
+  {% for item in news %}
+    {% with news = item %}{% include "redaction.news._news" %}{% endwith %}
+  {% endfor %}
+{% endif %}
+
+{{ button_to("Commencer une nouvelle dépêche", "/redaction/news", class="create_news") }}
+{% endblock %}

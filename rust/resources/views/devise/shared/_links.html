@@ -1,0 +1,21 @@
+{%- set ctrl = controller_name | default('') -%}
+{% if ctrl != 'sessions' %}
+  <a href="/compte/connexion">Se connecter</a>
+  <br />
+{% endif %}
+{% if ctrl != 'registrations' %}
+  <a href="/compte/inscription">S’inscrire</a>
+  <br />
+{% endif %}
+{% if ctrl != 'passwords' %}
+  <a href="/compte/password/new">Mot de passe oublié ?</a>
+  <br />
+{% endif %}
+{% if ctrl != 'confirmations' %}
+  <a href="/compte/confirmation/new">Pas encore reçu les instructions de confirmation ?</a>
+  <br />
+{% endif %}
+{% if ctrl != 'unlocks' %}
+  <a href="/compte/debloquage/new">Pas encore reçu les instructions pour déverrouiller votre compte ?</a>
+  <br />
+{% endif %}

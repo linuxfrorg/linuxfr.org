@@ -1,0 +1,47 @@
+{% extends "layouts.doorkeeper" %}
+
+{% block content %}
+<h1>Autorisation requise</h1>
+
+<p>
+  Autoriser l’application <strong>{{ pre_auth.client.name }}</strong> à utiliser votre compte ?
+</p>
+
+{% if pre_auth.scopes is defined and pre_auth.scopes | length > 0 %}
+  <div id="oauth-permissions">
+    <p>Cette application pourra effectuer les actions suivantes&nbsp;:</p>
+    <ul>
+      {% for scope in pre_auth.scopes %}
+        <li>
+          {%- if scope == 'account' -%}Accéder à votre adresse de courriel, votre identifiant et à la date de création de votre compte
+          {%- elif scope == 'board' -%}Poster sur les tribunes
+          {%- else -%}{{ scope }}
+          {%- endif -%}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<div class="actions">
+  <form action="/api/oauth/authorize" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    <input type="hidden" name="client_id" id="client_id" value="{{ pre_auth.client.uid }}" />
+    <input type="hidden" name="redirect_uri" id="redirect_uri" value="{{ pre_auth.redirect_uri }}" />
+    <input type="hidden" name="state" id="state" value="{{ pre_auth.state }}" />
+    <input type="hidden" name="response_type" id="response_type" value="{{ pre_auth.response_type }}" />
+    <input type="hidden" name="scope" id="scope" value="{{ pre_auth.scope }}" />
+    <input type="submit" name="commit" value="Autoriser" class="authorize_app" />
+  </form>
+  <form action="/api/oauth/authorize" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="delete" />
+    {{ csrf_field() | safe }}
+    <input type="hidden" name="client_id" id="client_id" value="{{ pre_auth.client.uid }}" />
+    <input type="hidden" name="redirect_uri" id="redirect_uri" value="{{ pre_auth.redirect_uri }}" />
+    <input type="hidden" name="state" id="state" value="{{ pre_auth.state }}" />
+    <input type="hidden" name="response_type" id="response_type" value="{{ pre_auth.response_type }}" />
+    <input type="hidden" name="scope" id="scope" value="{{ pre_auth.scope }}" />
+    <input type="submit" name="commit" value="Refuser" class="deny_app" />
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "layouts.application" %}
+
+{% block title %}Tous les contenus que j’ai étiquetés - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% include "tags._box" %}
+{% endblock %}
+
+{% block content %}
+{% if tag is defined and tag %}{% include "tags._hide" %}{% endif %}
+
+<h1>Tous les contenus que j’ai étiquetés</h1>
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

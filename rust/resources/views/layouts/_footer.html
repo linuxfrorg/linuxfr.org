@@ -1,0 +1,50 @@
+{% from "shared._macros" import content_path %}
+<footer id="bigfooter">
+  <nav id="last_comments">
+    <h1>Derniers commentaires</h1>
+    <ul>
+      {% if last_comments is defined and last_comments %}
+        {% for comment in last_comments %}
+          <li><a href="{{ content_path(comment.node.content) }}#comment-{{ comment.id }}">{{ comment.title }}</a></li>
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </nav>
+  <nav id="popular_tags">
+    <h1>Étiquettes (tags) populaires</h1>
+    <ul class="tag_cloud">
+      {% if popular_tags is defined and popular_tags %}
+        {% for tag in popular_tags %}
+          <li><a href="/tags/{{ tag.name }}/public">{{ tag.name }}</a></li>
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </nav>
+  <section id="friends">
+    <h1>Sites amis</h1>
+    <ul>
+      {% if friend_sites is defined and friend_sites %}
+        {% for site in friend_sites %}
+          <li><a href="{{ site.url }}">{{ site.title }}</a></li>
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </section>
+  <nav id="about_us">
+    <h1>À propos de LinuxFr.org</h1>
+    <ul>
+      <li><a href="/mentions_legales">Mentions légales</a></li>
+      <li><a href="/faire_un_don">Faire un don</a></li>
+      <li><a href="/equipe">L’équipe de LinuxFr.org</a></li>
+      <li><a href="/informations">Informations sur le site</a></li>
+      <li><a href="/aide">Aide / Foire aux questions</a></li>
+      <li><a href="/suivi">Suivi des suggestions et bogues</a></li>
+      <li><a href="/wiki">Wiki du site</a></li>
+      <li><a href="/regles_de_moderation">Règles de modération</a></li>
+      <li><a href="/statistiques">Statistiques</a></li>
+      <li><a href="/developpement">API pour le développement</a></li>
+      <li><a href="/code_source_du_site">Code source du site</a></li>
+      <li><a href="/plan">Plan du site</a></li>
+    </ul>
+  </nav>
+</footer>

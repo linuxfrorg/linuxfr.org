@@ -1,0 +1,21 @@
+{%- set suf = id_suffix | default('') -%}
+{%- set form_id = ("new_account" if not (account is defined and account and account.id is defined and account.id) else ("edit_account_" ~ account.id)) ~ suf -%}
+<form id="{{ form_id }}" action="/compte/connexion" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <p>
+    <label for="account_login{{ suf }}">Identifiant</label>
+    <input id="account_login{{ suf }}" required="required" placeholder="Identifiant" size="20" type="text" value="{{ account.login | default('') if account is defined and account else '' }}" name="account[login]" />
+  </p>
+  <p>
+    <label for="account_password{{ suf }}">Mot de passe</label>
+    <input id="account_password{{ suf }}" required="required" placeholder="Mot de passe" size="20" type="password" name="account[password]" />
+  </p>
+  <p>
+    <input name="account[remember_me]" type="hidden" value="0" />
+    <input id="account_remember_me{{ suf }}" type="checkbox" value="1" name="account[remember_me]" />
+    <label for="account_remember_me{{ suf }}">Connexion automatique</label>
+  </p>
+  <p>
+    <input type="submit" name="commit" value="Se connecter" id="account_submit{{ suf }}" />
+  </p>
+</form>

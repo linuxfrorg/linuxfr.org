@@ -1,0 +1,128 @@
+{% from "shared._macros" import content_path, cc_url, posted_by, button_to, pluralize %}
+{%- set node = record.node if (record.node is defined and record.node) else record -%}
+{%- set ctype = record.content_type | default(record.type | default('news')) | lower -%}
+{%- set is_collection = collection_mode | default(false) -%}
+{%- set score = record.score | default(node.score | default(0)) | int -%}
+{%- set hidden = record.hidden if (record.hidden is defined) else (is_collection and score < 0 and not (current_account is defined and current_account and current_account.show_negative_nodes)) -%}
+{%- if article_css_class is defined and article_css_class -%}
+  {%- set css_class = article_css_class -%}
+{%- else -%}
+  {%- set bound = (score // 5) -%}
+  {%- if bound < -10 %}{% set bound = -10 %}{% endif -%}
+  {%- if bound > 10 %}{% set bound = 10 %}{% endif -%}
+  {%- set css_class = "node hentry score" ~ bound ~ " " ~ ctype -%}
+  {%- if current_account is defined and current_account and node.read_status is defined and node.read_status == 'not_read' -%}{%- set css_class = css_class ~ " new-node" -%}{%- endif -%}
+  {%- if node.on_ppp is defined and node.on_ppp -%}{%- set css_class = css_class ~ " ppp" -%}{%- endif -%}
+  {%- if preview_mode is defined and preview_mode -%}{%- set css_class = css_class ~ " preview" -%}{%- endif -%}
+{%- endif -%}
+{%- set tags_list = article_tags if (article_tags is defined) else (node.tags if (node.tags is defined) else (node.popular_tags if (node.popular_tags is defined) else [])) -%}
+{%- set rec_date = node.created_at | default(record.created_at | default('')) -%}
+{%- set rec_path = content_path(record) -%}
+<article class="{{ css_class }}" itemscope itemtype="http://schema.org/Article">
+  <header>
+    <h1 itemprop="name" class="entry-title">{{ article_title | safe }}</h1>
+    <div class="meta">
+      {% if article_meta is defined %}{{ article_meta | safe }}{% else %}{{ posted_by(record, current_account | default(none), current_user | default(none)) }}{% endif %}
+      {% if node.cc_licensed is defined and node.cc_licensed %}
+        <a rel="license" href="{{ cc_url(record) }}">Licence CC&nbsp;By‑SA.</a>
+      {% endif %}
+      {% if not hidden %}
+        <div class="tags">
+          Étiquettes&nbsp;:
+          {% if tags_list | length > 0 %}
+            <ul class="tag_cloud" itemprop="keywords">
+              {% for tag in tags_list %}
+                <li>
+                  {% if current_account is defined and current_account %}
+                    {% if tag.tagged_by_current is defined and tag.tagged_by_current %}
+                      {{ button_to("Supprimer", "/nodes/" ~ node.id ~ "/tags/" ~ (tag.slug | default(tag.name)), method="delete", class="remove_tag", remote=true) }}
+                    {% else %}
+                      {{ button_to("Ajouter", "/nodes/" ~ node.id ~ "/tags/" ~ (tag.slug | default(tag.name)), method="put", class="add_tag", remote=true) }}
+                    {% endif %}
+                  {% endif %}
+                  <a rel="tag" href="/tags/{{ tag.name }}/public">{{ tag.name }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% elif node.preview_tags is defined and node.preview_tags and node.preview_tags | length > 0 %}
+            <ul class="tag_cloud" itemprop="keywords">
+              {% for tag in node.preview_tags %}
+                <li><a rel="tag" href="/tags/{{ tag }}/public">{{ tag }}</a></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            aucune
+          {% endif %}
+          {% if current_account is defined and current_account and (node.can_tag | default(current_account.can_tag | default(false))) %}
+            <div class="tag_in_place" data-url="/nodes/{{ node.id }}/tags/nouveau">
+              <a class="action" href="/nodes/{{ node.id }}/tags/nouveau">Étiqueter</a>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <div class="figures">
+    <meta itemprop="interactionCount" content="UserLikes:{{ score }}" />
+    <figure class="score" title="Note de ce contenu">{{ score }}</figure>
+    <figure class="datePourCss">
+      <div class="jour">{{ record.date_jour | default(rec_date | date(format='%d')) }}</div>
+      <div class="mois">{{ record.date_mois | default(rec_date | date(format='%b')) }}</div>
+      <div class="annee">{{ record.date_annee | default(rec_date | date(format='%Y')) }}</div>
+    </figure>
+    {% if article_image is defined and article_image and not hidden %}
+      <figure class="image" itemprop="image">{{ article_image | safe }}</figure>
+    {% endif %}
+  </div>
+  {% if hidden %}
+    <div class="content hidden">&nbsp;</div>
+  {% else %}
+    <div class="content entry-content" itemprop="articleBody">
+      {% if article_notice is defined and article_notice %}
+        <div class="notice">{{ article_notice | safe }}</div>
+      {% endif %}
+      {% if article_body is defined %}
+        {{ article_body | safe }}
+      {% elif is_collection and record.truncated_body is defined %}
+        {{ record.truncated_body | replace('[...](suite)', ' <a href="' ~ rec_path ~ '">(…)</a>') | safe }}
+      {% else %}
+        {{ record.body | default('') | safe }}
+      {% endif %}
+    </div>
+  {% endif %}
+  <footer class="actions">
+    {%- set comments_count = node.comments_count | default(0) | int -%}
+    <meta itemprop="interactionCount" content="UserComments:{{ comments_count }}" />
+    {%- if current_account is defined and current_account -%}
+      {%- set rstatus = node.read_status | default('read') -%}
+      {%- if rstatus == 'not_read' -%}
+        {%- set visit = ', non visité' -%}
+        {%- set status_class = 'not_read' -%}
+      {%- elif rstatus is number and rstatus > 0 -%}
+        {%- set visit = ', ' ~ pluralize(rstatus, 'nouveau', 'nouveaux') ~ ' !' -%}
+        {%- set status_class = 'new_comments' -%}
+      {%- elif rstatus == 'new_comments' and node.unread_comments_count is defined -%}
+        {%- set visit = ', ' ~ pluralize(node.unread_comments_count, 'nouveau', 'nouveaux') ~ ' !' -%}
+        {%- set status_class = 'new_comments' -%}
+      {%- else -%}
+        {%- set visit = ', déjà visité' -%}
+        {%- set status_class = 'no_comments' if comments_count == 0 else 'read' -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- set visit = '' -%}
+      {%- set status_class = 'anonymous_reader' -%}
+    {%- endif -%}
+    <span class="{{ status_class }}">
+      {%- if not (is_current_page is defined and is_current_page) and (current_path is not defined or current_path != rec_path) -%}
+        <a itemprop="url" href="{{ rec_path }}">{{ record.label_for_expand | default('Lire la suite') }}</a>
+      {%- endif -%}
+      (<span class="nb_comments">{{ pluralize(comments_count, "commentaire") }}</span>{% if visit %}<span class="visit">{{ visit }}</span>{% endif %}).</span>
+    {%- if current_account is defined and current_account and (status_class in ['no_comments', 'new_comments', 'read'] or (not (record.new_record is defined and record.new_record) and current_path is defined and current_path == rec_path)) -%}
+      <span class="action">{{ button_to("Oublier", "/readings/" ~ node.id, method="delete", class="unread", remote=true) }}</span>
+    {%- endif -%}
+    {% if article_actions is defined and article_actions %}{{ article_actions | safe }}{% endif %}
+    {% if not hidden and not (record.new_record is defined and record.new_record) %}
+      {% include "nodes._actions" %}
+    {% endif %}
+  </footer>
+</article>

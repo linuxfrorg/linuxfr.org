@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Créer un nouveau forum - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Créer un nouveau forum</h1>
+
+<form action="/admin/forums" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "admin.forums._form" %}
+</form>
+{% endblock %}

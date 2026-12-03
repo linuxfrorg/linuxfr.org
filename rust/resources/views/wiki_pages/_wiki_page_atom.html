@@ -1,0 +1,26 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set wp_slug = wiki_page.slug | default(wiki_page.cached_slug | default(wiki_page.id)) -%}
+{%- set url = base_url ~ '/wiki/' ~ wp_slug -%}
+{%- set wp_node = wiki_page.node if (wiki_page.node is defined and wiki_page.node) else wiki_page -%}
+{%- set entry_html -%}
+{{ wiki_page.body | default('') | safe }}<div><a href="{{ url }}.epub">Télécharger ce contenu au format EPUB</a></div>    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ wp_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:WikiPage/{{ wiki_page.id }}</id>
+    <published>{{ wiki_page.created_at | default('') }}</published>
+    <updated>{{ wiki_page.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ wiki_page.title }}</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ wp_node.user.name if (wp_node.user is defined and wp_node.user) else '' }}</name>
+    </author>
+    {% for tag in wp_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ wp_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

@@ -1,0 +1,8 @@
+<div id="sections_box" class="box">
+  <h1><a href="/sections">Les sections</a></h1>
+  <ul>
+    {% for section in sections %}
+      <li><a href="/sections/{{ section.slug | default(section.cached_slug | default(section.id)) }}">{{ section.title }}</a></li>
+    {% endfor %}
+  </ul>
+</div>

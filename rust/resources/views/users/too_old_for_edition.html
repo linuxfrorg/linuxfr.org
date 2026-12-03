@@ -1,0 +1,11 @@
+{% extends "layouts.application" %}
+
+{% block title %}Édition impossible : {{ content_type }} ayant dépassé le délai de modification - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Édition impossible&nbsp;: {{ content_type }} ayant dépassé le délai de modification</h1>
+<p>
+  Un contenu de type {{ content_type }} ne peut plus être modifié passées {{ period_in_minutes }}&nbsp;minutes.
+</p>
+<img src="/images/403.png" alt="Image d’interdiction" />
+{% endblock %}

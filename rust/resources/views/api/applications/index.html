@@ -1,0 +1,40 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Mes applications pour l’API - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Mes applications pour l’API</h1>
+
+<p>
+  Cette page est destinée aux personnes qui souhaitent développer.
+  Elle permet de gérer des applications clientes de l’API en OAuth2.
+</p>
+
+<p>
+  <a href="/api/applications/new">Créer une application</a>
+</p>
+
+{% if applications | length == 0 %}
+  <p>Vous n’avez pas encore enregistré d’application.</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Adresse de redirection</th>
+      <th>Actions</th>
+    </tr>
+    {% for app in applications %}
+      <tr>
+        <td>{{ app.name }}</td>
+        <td>{{ app.redirect_uri }}</td>
+        <td>
+          <a class="show_client_app" href="/api/applications/{{ app.id }}">Afficher</a>
+          <a class="edit_client_app" href="/api/applications/{{ app.id }}/edit">Modifier</a>
+          {{ button_to("Supprimer", "/api/applications/" ~ app.id, method="delete", class="delete_button", confirm="Confirmez‑vous vouloir supprimer cette application ?") }}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import user_path %}
+
+{% block title %}Classement des auteurs par nombre de publications - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Classement des auteurs par nombre de publications</h1>
+
+  <div class="body">
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <section>
+      <h2>Nombre de dépêches publiées</h2>
+      <div class="top_or_flop">
+        <h3>Sur les trois derniers mois</h3>
+        <ol>
+          {% for user, score in stats.top_authors_news_recent | default([]) %}
+            <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="top_or_flop">
+        <h3>Depuis le début du site</h3>
+        <ol>
+          {% for user, score in stats.top_authors_news_all | default([]) %}
+            <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Nombre de journaux</h2>
+      <div class="top_or_flop">
+        <h3>Sur les trois derniers mois</h3>
+        <ol>
+          {% for user, score in stats.top_authors_diary_recent | default([]) %}
+            <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="top_or_flop">
+        <h3>Depuis le début du site</h3>
+        <ol>
+          {% for user, score in stats.top_authors_diary_all | default([]) %}
+            <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

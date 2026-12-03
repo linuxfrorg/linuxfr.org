@@ -1,0 +1,10 @@
+<div class="board" data-chan="{{ board_chan | default('') }}">
+  {% if current_account is defined and current_account and (current_account.can_post_on_board | default(true)) %}
+    {% include "boards._form" %}
+  {% endif %}
+  <div class="inbox">
+    {% for board in boards %}
+      {% include "boards._board" %}
+    {% endfor %}
+  </div>
+</div>

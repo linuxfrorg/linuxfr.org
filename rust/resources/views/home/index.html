@@ -1,0 +1,49 @@
+{% extends "layouts.application" %}
+
+{% block title %}Accueil - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des dépêches" href="/news.atom" />
+{% endblock %}
+
+{% block column %}
+  {% include "polls._box" %}
+  {% include "sections._box" %}
+{% endblock %}
+
+{% block content %}
+<h1>"Accueil"</h1>
+{% if ppp is defined and ppp %}
+  <section id="phare">
+    {% with item = ppp %}{% include "nodes._render_content" %}{% endwith %}
+  </section>
+{% endif %}
+
+{% if banner is defined and banner %}
+  <aside class="banner">
+    {{ banner | safe }}
+  </aside>
+{% endif %}
+
+{% set section_feeds = [{"href": "/news.atom", "title": "Flux Atom des dépêches"}] %}
+{% set new_content_link %}<a href="/news/nouveau">Proposer une dépêche</a>{% endset %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+
+<div class="incitation">
+  <h2>Faites vivre LinuxFr.org</h2>
+  <p>
+    Tous les articles sont le fruit du travail de la communauté. Grâce au
+    système de rédaction coopérative du site, on peut s’aider les uns les
+    autres. Pas besoin d’expertise pour participer.
+  </p>
+  <ul class="people-list">
+    <li>
+      <a href="/redaction">Participer</a>
+    </li>
+    <li>
+      <a href="/a-propos">En savoir plus</a>
+    </li>
+  </ul>
+</div>
+{% endblock %}

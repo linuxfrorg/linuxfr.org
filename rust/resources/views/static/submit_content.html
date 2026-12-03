@@ -1,0 +1,120 @@
+{% extends "layouts.application" %}
+
+{% block title %}Proposer un contenu - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Proposer un contenu</h1>
+
+  <div class="body">
+    <p>
+      Le site vit grâce aux contributions du lectorat&nbsp;: vous !
+      Vous pouvez participer en écrivant différents contenus, allant du simple commentaire à la longue dépêche rédigée.
+      Voici de manière plus détaillée les types de contenus que vous pouvez proposer&nbsp;:
+    </p>
+
+    <div class="free_for_all">
+      <h2>Les dépêches</h2>
+      <p>
+        Les dépêches servent à publier de l’information sur les thèmes principaux de LinuxFr.org, à savoir Linux et les logiciels libres.
+        D’autres thèmes peuvent être abordés, sous réserve que l’équipe de modération juge qu’ils intéressent suffisamment le lectorat du site.
+        Les dépêches purement commerciales et publicitaires seront rejetées (voir l’ensemble des <a href="/regles_de_moderation">règles de modération</a>).
+      </p>
+      <p>
+        <a href="/news/nouveau">Je souhaite proposer une dépêche et la soumettre directement à la modération.</a>
+      </p>
+
+      <div class="authenticated_only">
+        <p>
+          Il est également possible pour les personnes authentifiées de proposer des sujets de dépêches et de les rédiger en coopération sur l’espace de rédaction.
+        </p>
+        <p>
+          <a href="/redaction">Je souhaite commencer une dépêche dans l’espace coopératif et pouvoir bénéficier de l’aide d’autres personnes.</a>
+        </p>
+        <p>
+          Et il est donc possible pour les personnes authentifiées de se rendre dans l’espace de rédaction afin de participer à l’écriture des dépêches proposées par d’autres personnes.
+        </p>
+        <p>
+          <a href="/redaction">Je souhaite participer à l’écriture coopérative d’une dépêche.</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="free_for_all">
+      <h2>Le suivi des suggestions et bogues du site</h2>
+      <p>
+        Si vous avez rencontré un bogue en parcourant le site web LinuxFr.org, c’est le bon endroit pour en informer les équipes de développement et d’administration.
+        Vous pouvez également suggérer des évolutions pour le site. Cette partie du site ne concerne que les bogues et évolutions du site LinuxFr.org lui-même.
+      </p>
+      <p>
+        <a href="/suivi/nouveau">Je souhaite remonter un bogue ou proposer une évolution</a>
+      </p>
+    </div>
+
+    <hr />
+    <p>
+      <strong>Note&nbsp;:</strong>
+      {% if current_account is defined and current_account %}
+        en tant que personne authentifiée, vous pouvez également déposer les contenus suivants&nbsp;:
+      {% else %}
+        les personnes authentifiées peuvent également proposer les contenus suivants&nbsp;:
+      {% endif %}
+    </p>
+    <hr />
+
+    <div class="authenticated_only">
+      <h2>Les journaux</h2>
+      <p>
+        Les journaux sont destinés aux discussions et aux informations qui n’auraient pas leur place en tant que dépêches.
+      </p>
+      <p>
+        <a href="/journaux/nouveau">Je souhaite écrire un journal</a>
+      </p>
+    </div>
+
+    <div class="authenticated_only">
+      <h2>Les forums</h2>
+      <p>
+        Les forums servent à demander de l’aide, poser des questions diverses et variées.
+        Ils sont aussi le bon endroit pour poster des petites annonces.
+      </p>
+      <p>
+        <a href="/posts/nouveau">Je souhaite poster dans les forums</a>
+      </p>
+    </div>
+
+    <div class="authenticated_only">
+      <h2>Les sondages</h2>
+      <p>
+        Vous pouvez suggérer un sondage.
+        Si celui‑ci retient l’attention de l’équipe de modération (voir les <a href="/regles_de_moderation">règles de modération</a>), il sera publié.
+      </p>
+      <p>
+        <a href="/sondages/nouveau">Je souhaite suggérer un sondage</a>
+      </p>
+    </div>
+
+    <div class="authenticated_only">
+      <h2>Les liens</h2>
+      <p>
+        La rubrique « liens » est destinée à recevoir les… euh… liens vers des contenus en rapport avec la ligne éditoriale de LinuxFr.org.
+        En particulier, et de manière non exhaustive, les articles concernant GNU/Linux, les logiciels libres, le matériel libre, les arts libres, sont les bienvenus.
+        Vous pouvez aussi partager ici des liens vers vos propres contenus hébergés ailleurs.
+      </p>
+      <p>
+        <a href="/liens/nouveau">Je souhaite partager un lien</a>
+      </p>
+    </div>
+
+    <div class="authenticated_only">
+      <h2>Le wiki</h2>
+      <p>
+        Le wiki est un espace fourre‑tout plus ou moins organisé, dont les pages gardent de l’intérêt dans le temps.
+      </p>
+      <p>
+        <a href="/wiki/nouveau">Je souhaite écrire une nouvelle page de wiki</a>
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}

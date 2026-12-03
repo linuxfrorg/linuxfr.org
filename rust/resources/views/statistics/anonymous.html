@@ -1,0 +1,124 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, translate_content_type %}
+
+{% block title %}Statistiques sur l’utilisateur Anonyme - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur l’utilisateur Anonyme</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <p>L’utilisateur <a href="/users/anonyme">Anonyme</a> est un compte particulier auquel sont rattachés les contenus, commentaires, étiquettes, etc. qui ont été publiés par des comptes supprimés depuis. Cela est différent des dépêches ou des tickets de suivi soumis directement sans compte sur le site.</p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#contenus_type">contenus par type</a></li>
+      <li><a href="#contenus_annee">contenus par an</a></li>
+      <li><a href="#commentaires_type">commentaires par type</a></li>
+      <li><a href="#tags_type">étiquettes par type</a></li>
+      <li><a href="#tags_annee">étiquettes par an</a></li>
+    </ul>
+
+    {% if stats.contents_per_type["Total"] | default(0) > 1 %}
+      <h2 id="contenus_type">Répartition par type des {{ stats.contents_per_type["Total"] }}&nbsp;contenus attribués à Anonyme</h2>
+    {% else %}
+      <h2 id="contenus_type">Répartition par type des contenus attribués à Anonyme</h2>
+    {% endif %}
+    <ul>
+      <li>{{ pluralize(stats.contents_per_type["Diary"] | default(0), "journal", "journaux") }}</li>
+      <li>{{ pluralize(stats.contents_per_type["Post"] | default(0), "entrée") }} de forums</li>
+      <li>{{ pluralize(stats.contents_per_type["News"] | default(0), "dépêche") }}</li>
+      <li>{{ pluralize(stats.contents_per_type["Tracker"] | default(0), "entrée") }} dans le système de suivi</li>
+      <li>{{ pluralize(stats.contents_per_type["Poll"] | default(0), "sondage") }}</li>
+      <li>{{ pluralize(stats.contents_per_type["WikiPage"] | default(0), "page") }} de wiki</li>
+      <li>{{ pluralize(stats.contents_per_type["Bookmark"] | default(0), "lien") }}</li>
+    </ul>
+
+    {% if stats.contents_per_type["Total"] | default(0) > 1 %}
+      <h2 id="contenus_annee">Répartition annuelle des {{ stats.contents_per_type["Total"] }}&nbsp;contenus attribués à Anonyme</h2>
+    {% else %}
+      <h2 id="contenus_annee">Répartition annuelle des contenus attribués à Anonyme</h2>
+    {% endif %}
+
+    <table>
+      {% set maxval = stats.contents_per_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Type</th>
+        <th>Contenus publiés</th>
+      </tr>
+      {% for year, content in stats.contents_per_year | items %}
+        {% set newyear = true %}
+        {% for type, cnt in content | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ content | length }}">{{ year }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+            </td>
+            <td>
+              <div class="stat content{{ type | lower }}" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+
+    <h2 id="commentaires_type">Répartition par type des commentaires attribués à Anonyme</h2>
+    <ul>
+      <li>{{ pluralize(stats.comments_per_type["Diary"] | default(0) | int, "commentaire") }} dans les journaux</li>
+      <li>{{ pluralize(stats.comments_per_type["Post"] | default(0) | int, "commentaire") }} dans les entrées de forum</li>
+      <li>{{ pluralize(stats.comments_per_type["News"] | default(0) | int, "commentaire") }} dans les dépêches</li>
+      <li>{{ pluralize(stats.comments_per_type["Tracker"] | default(0) | int, "commentaire") }} dans le système de suivi</li>
+      <li>{{ pluralize(stats.comments_per_type["Poll"] | default(0) | int, "commentaire") }} dans les sondages</li>
+      <li>{{ pluralize(stats.comments_per_type["WikiPage"] | default(0) | int, "commentaire") }} dans les pages de wiki</li>
+      <li>{{ pluralize(stats.comments_per_type["Bookmark"] | default(0) | int, "commentaire") }} dans les liens</li>
+    </ul>
+
+    <h2 id="tags_type">Répartition par type des étiquetages attribués à Anonyme</h2>
+    <ul>
+      <li>{{ pluralize(stats.taggings_per_type["Diary"] | default(0) | int, "étiquette") }} dans les journaux</li>
+      <li>{{ pluralize(stats.taggings_per_type["Post"] | default(0) | int, "étiquette") }} dans les entrées de forums</li>
+      <li>{{ pluralize(stats.taggings_per_type["News"] | default(0) | int, "étiquette") }} dans les dépêches</li>
+      <li>{{ pluralize(stats.taggings_per_type["Tracker"] | default(0) | int, "étiquette") }} dans le système de suivi</li>
+      <li>{{ pluralize(stats.taggings_per_type["Poll"] | default(0) | int, "étiquette") }} dans les sondages</li>
+      <li>{{ pluralize(stats.taggings_per_type["WikiPage"] | default(0) | int, "étiquette") }} dans les pages de wiki</li>
+      <li>{{ pluralize(stats.taggings_per_type["Bookmark"] | default(0) | int, "étiquette") }} dans les liens</li>
+    </ul>
+
+    <h2 id="tags_annee">Répartition annuelle des étiquetages attribués à Anonyme</h2>
+
+    <table>
+      {% set maxval = stats.taggings_per_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Type</th>
+        <th>Étiquettes publiées</th>
+      </tr>
+      {% for year, tag in stats.taggings_per_year | items %}
+        {% for type, cnt in tag | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ tag | length }}">{{ year }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+            </td>
+            <td>
+              <div class="stat content{{ type | lower }}" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% autoescape false %}{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+Vous pouvez retrouver et compléter votre dépêche à cette adresse :
+{{ base_url }}/redaction/news/{{ news_slug }}
+
+Merci d’avance.
+
+-- 
+L’équipe de LinuxFr.org
+{% endautoescape %}

@@ -1,0 +1,24 @@
+{% extends "layouts.application" %}
+
+{% block title %}Écrire un message - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Écrire un message</h1>
+
+  <p>
+    Des <a href="/regles_de_moderation">règles de modération</a> sont applicables aux forums (et au reste du site).
+  </p>
+
+  {% if preview_mode is defined and preview_mode and (post.valid is not defined or post.valid) %}
+    {% with preview = post %}{% include "posts._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/posts" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {% include "posts._form" %}
+  </form>
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

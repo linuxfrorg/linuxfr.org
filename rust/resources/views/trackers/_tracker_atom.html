@@ -1,0 +1,27 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set trk_slug = tracker.slug | default(tracker.cached_slug | default(tracker.id)) -%}
+{%- set url = base_url ~ '/suivi/' ~ trk_slug -%}
+{%- set trk_node = tracker.node if (tracker.node is defined and tracker.node) else tracker -%}
+{%- set entry_html -%}
+{{ tracker.body | default('') | safe }}    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ trk_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:Tracker/{{ tracker.id }}</id>
+    <published>{{ tracker.created_at | default('') }}</published>
+    <updated>{{ tracker.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ tracker.category.title }} : {{ tracker.title }}</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ tracker.user.name if (tracker.user is defined and tracker.user) else 'Anonyme' }}</name>
+    </author>
+    <category term="{{ tracker.category.title }}"/>
+    {% for tag in trk_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ trk_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

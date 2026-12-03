@@ -1,0 +1,6 @@
+{% from "shared._macros" import button_to %}
+<h2>Fermer son compte</h2>
+<p>
+  Vous souhaitez fermer votre compte ?
+  {{ button_to("Fermer mon compte", "/compte", method="delete", confirm="Confirmez‑vous vouloir fermer votre compte ?", class="delete_button") }}
+</p>

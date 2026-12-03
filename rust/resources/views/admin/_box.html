@@ -1,0 +1,15 @@
+<div id="admin_box" class="box">
+  <h1>
+    <a href="/admin">Admin</a>
+  </h1>
+  <h2>Abuseurs</h2>
+  {% if abusers is defined and abusers | length > 0 %}
+    <ul class="abusers">
+      {% for line in abusers %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>aucun</p>
+  {% endif %}
+</div>

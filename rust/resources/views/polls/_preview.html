@@ -1,0 +1,13 @@
+{% set record = preview %}
+{% set article_title %}<a class="topic" href="/sondages">Sondage</a> <a href="#">{{ preview.spellchecked_title | default(preview.title) | safe }}</a>{% endset %}
+{% set article_body %}
+  {% if preview.explanations is defined and preview.explanations %}
+    <div class="explanations">{{ preview.explanations | safe }}</div>
+  {% endif %}
+  {% with poll = preview, id_suffix = "" %}
+    {% include "polls._answers_current" %}
+  {% endwith %}
+{% endset %}
+{% with preview_mode = true %}
+  {% include "nodes._content" %}
+{% endwith %}

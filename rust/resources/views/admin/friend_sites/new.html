@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Ajouter un site ami - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Ajouter un site ami</h1>
+
+<form action="/admin/sites_amis" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "admin.friend_sites._form" %}
+</form>
+{% endblock %}

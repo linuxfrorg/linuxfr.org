@@ -1,0 +1,17 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(section) }}
+
+<p>
+  <label for="section_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="32" size="32" type="text" value="{{ section.title | default(old('section.title', '')) }}" name="section[title]" id="section_title" />
+</p>
+<p>
+  <label for="section_state">Status</label>
+  <input type="radio" value="published"{% if section.state is defined and section.state == "published" %} checked="checked"{% endif %} name="section[state]" id="section_state_published" />
+  <label for="section_state_published">OK</label>
+  <input type="radio" value="deleted"{% if section.state is defined and section.state == "deleted" %} checked="checked"{% endif %} name="section[state]" id="section_state_deleted" />
+  <label for="section_state_deleted">Fermée</label>
+</p>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

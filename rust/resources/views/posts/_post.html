@@ -1,0 +1,10 @@
+{% set record = post %}
+{% set forum_slug = post.forum.slug | default(post.forum.cached_slug | default(post.forum.id)) %}
+{% set post_slug = post.slug | default(post.cached_slug | default(post.id)) %}
+{% set article_title %}<a class="topic" href="/forums/{{ forum_slug }}">Forum {{ post.forum.title }}</a> <a href="/forums/{{ forum_slug }}/posts/{{ post_slug }}">{{ post.title }}</a>{% endset %}
+{% if current_account is defined and current_account and (post.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/forums/{{ forum_slug }}/posts/{{ post_slug }}/modifier">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% include "nodes._content" %}

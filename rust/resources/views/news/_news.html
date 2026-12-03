@@ -1,0 +1,27 @@
+{% from "shared._macros" import news_posted_by %}
+{% set record = news %}
+{% set sec_slug = news.section.slug | default(news.section.cached_slug | default(news.section.id)) %}
+{% set news_slug = news.slug | default(news.cached_slug | default(news.id)) %}
+{% set article_title %}<a href="/news/{{ news_slug }}">{{ news.title }}</a>{% endset %}
+{% set article_meta %}{{ news_posted_by(news, current_account | default(none), current_user | default(none)) }}{% endset %}
+{% set article_image %}<a href="/sections/{{ sec_slug }}"><img src="{{ news.section.image }}" alt="{{ news.section.title }}" title="{{ news.section.title }}" /></a>{% endset %}
+{% if current_account is defined and current_account and (news.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/moderation/news/{{ news_slug }}">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% set article_body %}
+  {{ news.body | default('') | safe }}
+  {% if with_second_part is defined and with_second_part %}
+    {{ news.second_part | default('') | safe }}
+    {% if news.links is defined and news.links and news.links | length > 0 %}
+      <h2>Aller plus loin</h2>
+      <ul class="links">
+        {% for link in news.links %}
+          {% include "links._link" %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+{% endset %}
+{% include "nodes._content" %}

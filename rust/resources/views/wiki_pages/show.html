@@ -1,0 +1,33 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ wiki_page.title }} - LinuxFr.org{% endblock %}
+{% block author %}{% if wiki_page.node is defined and wiki_page.node and wiki_page.node.user is defined and wiki_page.node.user %}{{ wiki_page.node.user.name }}{% endif %}{% endblock %}
+{% block description %}{{ wiki_page.title }}{% endblock %}
+{% block keywords %}{% if wiki_page.node is defined and wiki_page.node and wiki_page.node.popular_tags is defined %}{% for t in wiki_page.node.popular_tags %}{% if not loop.first %}, {% endif %}{{ t.name }}{% endfor %}{% endif %}{% endblock %}
+{% block dont_index %}{% if dont_index is defined and dont_index %}1{% elif wiki_page.node is defined and wiki_page.node and wiki_page.node.score | default(0) < 0 %}1{% endif %}{% endblock %}
+{% block feeds %}
+{% if wiki_page.home_page is defined and wiki_page.home_page %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom du wiki" href="/wiki.atom" />
+{% endif %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des commentaires sur «&nbsp;{{ wiki_page.title }}&nbsp;»" href="/nodes/{{ wiki_page.node.id }}/comments.atom" />
+{% endblock %}
+
+{% block column %}
+  {% if wiki_page.home_page is defined and wiki_page.home_page %}
+    {% include "wiki_pages._changes_box" %}
+  {% endif %}
+  {% with edition = wiki_page %}
+    {% include "wiki_pages._edition" %}
+  {% endwith %}
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  {% with is_current_page = true %}
+    {% include "wiki_pages._wiki_page" %}
+  {% endwith %}
+  {% with node = wiki_page.node %}
+    {% include "nodes._node" %}
+  {% endwith %}
+</main>
+{% endblock %}

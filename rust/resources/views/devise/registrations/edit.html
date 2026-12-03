@@ -1,0 +1,18 @@
+{% extends "layouts.application" %}
+
+{% block title %}Paramétrer son compte - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Paramétrer son compte</h1>
+  <p>
+    Ce formulaire permet de changer les paramètres de votre compte. Le nom du compte ne peut pas être modifié.
+  </p>
+
+  {% include "devise.registrations._form" %}
+  {% include "devise.registrations._avatar" %}
+  {% include "devise.registrations._preferences" %}
+  {% include "devise.registrations._applications" %}
+  {% include "devise.registrations._close" %}
+</main>
+{% endblock %}

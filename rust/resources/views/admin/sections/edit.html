@@ -1,0 +1,19 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette section - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set sec_slug = section.slug | default(section.cached_slug | default(section.id)) -%}
+<h1>Modifier cette section</h1>
+
+<p>
+  L’image associée à cette section est versionnée dans le dépôt Git.
+  C’est le fichier <kbd>public/images/sections/{{ section.id }}.png</kbd>
+</p>
+
+<form action="/admin/sections/{{ sec_slug }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.sections._form" %}
+</form>
+{% endblock %}

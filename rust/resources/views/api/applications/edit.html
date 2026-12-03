@@ -1,0 +1,13 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette application - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier cette application</h1>
+
+<form action="/api/applications/{{ application.id }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "api.applications._form" %}
+</form>
+{% endblock %}

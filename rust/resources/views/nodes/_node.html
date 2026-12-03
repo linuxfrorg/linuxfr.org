@@ -1,0 +1,23 @@
+<div id="comments">
+  {% set feed_of_comments_url = "/nodes/" ~ node.id ~ "/comments.atom" %}
+  {% if node.threads is defined and node.threads | length > 0 %}
+    <ul class="threads">
+      {% for thread in node.threads %}
+        {% include "comments._thread" %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if not (node.content is defined and node.content.too_old_for_comments) %}
+    <p id="send-comment">
+      <a href="/nodes/{{ node.id }}/comments/nouveau">Envoyer un commentaire</a>
+    </p>
+  {% endif %}
+  <p id="follow-feed">
+    {% set caption = "Suivre le flux des commentaires" %}
+    <a href="{{ feed_of_comments_url }}" title="{{ caption }}">{{ caption }}</a>
+  </p>
+  <p>
+    <strong>Note&nbsp;:</strong>
+    les commentaires appartiennent à celles et ceux qui les ont postés. Nous n’en sommes pas responsables.
+  </p>
+</div>

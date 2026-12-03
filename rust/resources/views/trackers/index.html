@@ -1,0 +1,114 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, user_path %}
+
+{% block title %}Le suivi des suggestions et bogues concernant le site - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom du suivi" href="/suivi.atom" />
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des commentaires" href="/suivi/comments.atom" />
+{% endblock %}
+
+{% block content %}
+<h1>Le suivi des suggestions et bogues concernant le site</h1>
+
+<nav class="toolbox">
+  <h2><strong>{{ pluralize(opened_count | default(0), "entrée ouverte", "entrées ouvertes") }}</strong> sur un total de {{ total_count | default(0) }}</h2>
+  <div class="follow_feed">
+    <a href="/suivi.atom">Flux Atom du suivi</a>
+  </div>
+  <div class="new_content">
+    <a href="/suivi/nouveau">Proposer une entrée</a>
+  </div>
+</nav>
+
+<form action="/suivi" accept-charset="UTF-8" method="get">
+  <h2>Filtrer les entrées du suivi</h2>
+  <p>
+    <strong>Si vous avez rencontré un bogue en parcourant le site web LinuxFr.org ou si vous avez une suggestion concernant l’évolution du site, c’est le bon endroit pour en informer les équipes de développement et d’administration.</strong>
+  </p>
+
+  <p>
+    <label for="tracker_state">État&nbsp;: </label>
+    <select name="tracker[state]" id="tracker_state">
+      <option value=""></option>
+      {% for code, label in [("opened", "Ouverte"), ("fixed", "Corrigée"), ("invalid", "Invalide")] %}
+        <option value="{{ code }}"{% if tracker is defined and tracker and tracker.state == code %} selected="selected"{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="tracker_category_id">Catégorie&nbsp;: </label>
+    <select name="tracker[category_id]" id="tracker_category_id">
+      <option value=""></option>
+      {% for cat in categories | default([]) %}
+        <option value="{{ cat.id }}"{% if tracker is defined and tracker and tracker.category_id == cat.id %} selected="selected"{% endif %}>{{ cat.title }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="tracker_assigned_to_user_id">Assigné à&nbsp;: </label>
+    <select name="tracker[assigned_to_user_id]" id="tracker_assigned_to_user_id">
+      <option value=""></option>
+      {% for admin in tracker_admins | default([]) %}
+        <option value="{{ admin.user_id }}"{% if tracker is defined and tracker and tracker.assigned_to_user_id == admin.user_id %} selected="selected"{% endif %}>{{ admin.name }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="order">Trier par&nbsp;: </label>
+    <select name="order" id="order">
+      {% for val, label in [("created_at", "Date d’ouverture"), ("score", "Note"), ("comments_count", "Nombre de commentaires"), ("last_commented_at", "Dernier commentaire")] %}
+        <option value="{{ val }}"{% if order is defined and order == val %} selected="selected"{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <input type="submit" name="commit" value="Filtrer" />
+  </p>
+</form>
+
+<main id="contents" role="main">
+  {% if trackers | length == 0 %}
+    <p>
+      Aucune entrée dans le suivi
+    </p>
+  {% else %}
+    <table id="tracker">
+      <tr>
+        <th>Nᵒ</th>
+        <th>Titre</th>
+        <th>Date d’ouverture</th>
+        <th>Assigné à</th>
+        <th>Envoyé par</th>
+        <th>Catégorie</th>
+        <th>État</th>
+        <th>Note</th>
+        <th>Commentaires</th>
+        <th>Actions</th>
+      </tr>
+      {% for trk in trackers %}
+        {% set trk_slug = trk.slug | default(trk.cached_slug | default(trk.id)) %}
+        <tr class="{{ trk.state }}">
+          <td><a href="/suivi/{{ trk_slug }}">{{ trk.id }}</a></td>
+          <td><a href="/suivi/{{ trk_slug }}">{{ trk.title }}</a></td>
+          <td>{{ trk.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+          <td>{{ trk.assigned_to }}</td>
+          <td>{% if trk.user is defined and trk.user %}<a href="{{ user_path(trk.user) }}">{{ trk.user.name }}</a>{% else %}Anonyme{% endif %}</td>
+          <td><a href="/suivi?tracker%5Bcategory_id%5D={{ trk.category_id }}">{{ trk.category_title }}</a></td>
+          <td>{{ trk.state_name }}</td>
+          <td class="number">{{ trk.score }}</td>
+          <td class="number">{{ trk.comments_count | default(trk.comments | length if trk.comments is defined else 0) }}</td>
+          <td>
+            {% if current_account is defined and current_account and (trk.can_update | default(current_account.can_update | default(false))) %}
+              <a href="/suivi/{{ trk_slug }}/modifier">Modifier</a>
+            {% else %}
+              &nbsp;
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    {% include "shared._pagination" %}
+  {% endif %}
+</main>
+{% endblock %}

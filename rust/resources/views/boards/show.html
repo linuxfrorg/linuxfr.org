@@ -1,0 +1,32 @@
+{% extends "layouts.application" %}
+
+{% block title %}Tribune - LinuxFr.org{% endblock %}
+
+{% block content %}
+<div id="main_board">
+  <h1>Tribune</h1>
+  <a href="/board/index.xml">Version XML</a>
+  <a href="/board/index.tsv">Version TSV</a>
+  <p>
+    <strong>Conditions d’utilisation&nbsp;:<br /><br /></strong>
+    Cette tribune est un espace de discussion soumis aux lois en vigueur
+    en France. En conséquence, nous vous remercions de surveiller vos
+    écrits et de ne pas tenir de propos pénalement répréhensibles. Les
+    visiteurs ne tenant pas compte de ces conditions d’utilisation
+    verront leurs comptes supprimés. Les propos tenus ici sont publiés
+    sous la responsabilité de leurs auteurs respectifs.
+  </p>
+  <p>
+    Vous pouvez choisir le type d’affichage pour les photos&nbsp;:
+    <a onclick="$.cookie('totoz-type', 'popup', {path: '/', expires: new Date('01/01/2042')});">en surimpression,</a>
+    <a onclick="$.cookie('totoz-type', 'inline', {path: '/', expires: new Date('01/01/2042')});">insérées avec le texte</a>
+    ou
+    <a onclick="$.cookie('totoz-type', 'none', {path: '/'});">sans</a>
+  </p>
+  <main id="contents" role="main">
+    {% with box = false %}
+      {% include "boards._boards" %}
+    {% endwith %}
+  </main>
+</div>
+{% endblock %}

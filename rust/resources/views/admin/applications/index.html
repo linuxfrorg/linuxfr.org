@@ -1,0 +1,29 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les applications pour l’API - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les applications pour l’API</h1>
+
+<table>
+  <tr>
+    <th>Nom</th>
+    <th>Adresse de redirection</th>
+    <th>Actions</th>
+  </tr>
+  {% for app in applications %}
+    <tr>
+      <td>{{ app.name }}</td>
+      <td>{{ app.redirect_uri }}</td>
+      <td>
+        <a class="show_client_app" href="/admin/applications/{{ app.id }}">Afficher</a>
+        <a class="edit_client_app" href="/admin/applications/{{ app.id }}/edit">Modifier</a>
+        {{ button_to("Supprimer", "/admin/applications/" ~ app.id, method="delete", class="delete_button", confirm="Confirmez‑vous vouloir supprimer cette application ?") }}
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+{% include "shared._pagination" %}
+{% endblock %}

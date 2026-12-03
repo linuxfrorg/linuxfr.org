@@ -1,0 +1,30 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Éditer un commentaire - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Éditer un commentaire</h1>
+
+  <div id="comments">
+    {% if preview_mode is defined and preview_mode and (comment.valid is not defined or comment.valid) %}
+      {% with preview = comment %}{% include "comments._preview" %}{% endwith %}
+    {% endif %}
+  </div>
+
+  <form action="/nodes/{{ comment.node_id }}/comments/{{ comment.id }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "comments._form" %}
+  </form>
+
+  {% if current_account is defined and current_account and (comment.can_destroy | default(current_account.can_destroy | default(false))) %}
+    <p>
+      {{ button_to("Supprimer ce commentaire", "/nodes/" ~ comment.node_id ~ "/comments/" ~ comment.id, method="delete", confirm="Confirmez‑vous vouloir supprimer ce commentaire ?", class="delete_button") }}
+    </p>
+  {% endif %}
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

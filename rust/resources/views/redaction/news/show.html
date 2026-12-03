@@ -1,0 +1,101 @@
+{% extends "layouts.chat_n_edit" %}
+{% from "shared._macros" import news_posted_by, button_to %}
+
+{% block title %}{{ news.title }} - LinuxFr.org{% endblock %}
+
+{% block metadata %}
+  {% include "redaction.news._metadata" %}
+{% endblock %}
+
+{% block toolpanel %}
+  {% with enable_reassign = true %}
+    {% include "redaction.news._toolpanel" %}
+  {% endwith %}
+{% endblock %}
+
+{% block toolbar %}
+  {% include "redaction.news._toolbar" %}
+{% endblock %}
+
+{% block content %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+{%- set sec_slug = news.section.slug | default(news.section.cached_slug | default(news.section.id)) -%}
+{% with show_backlink = true %}
+  {% include "redaction.news._topbar" %}
+{% endwith %}
+
+{% set record = news %}
+{% set article_title %}{% include "redaction.news._short" %}{% endset %}
+{% set article_meta %}{{ news_posted_by(news, current_account | default(none), current_user | default(none)) }}{% endset %}
+{% set article_image %}<a href="/sections/{{ sec_slug }}"><img src="{{ news.section.image }}" alt="{{ news.section.title }}" /></a>{% endset %}
+{% set article_body %}
+  <div id="first_part">
+    {% for paragraph in (news.paragraphs_in_first_part if news.paragraphs_in_first_part is defined else (news.paragraphs | selectattr('part', 'equalto', 'first') if news.paragraphs is defined else [])) %}
+      {% include "redaction.paragraphs._paragraph" %}
+    {% endfor %}
+  </div>
+  <ul id="links">
+    {% for link in news.links | default([]) %}
+      {% include "redaction.links._link" %}
+    {% endfor %}
+  </ul>
+  <p class="new_link" data-url="/redaction/news/{{ news_slug }}/links/new">
+    <button class="add_link">Ajouter un lien</button>
+  </p>
+  <div class="second_part_toc">
+    {{ news.second_part_toc | default('') | safe }}
+  </div>
+  <div id="second_part">
+    {% for paragraph in (news.paragraphs_in_second_part if news.paragraphs_in_second_part is defined else (news.paragraphs | selectattr('part', 'equalto', 'second') if news.paragraphs is defined else [])) %}
+      {% include "redaction.paragraphs._paragraph" %}
+    {% endfor %}
+  </div>
+  <div class="new_paragraph">
+    {{ button_to("Ajouter un paragraphe", "/redaction/news/" ~ news_slug ~ "/paragraphs", remote=true, class="add_para") }}
+  </div>
+{% endset %}
+{% include "nodes._content" %}
+
+<a class="reorganize" href="/redaction/news/{{ news_slug }}/reorganize">Réorganiser</a>
+{% if current_account is defined and current_account and (current_account.amr or current_account.editor or (news.submitted_by_current | default(false))) %}
+  {{ button_to("Soumettre la dépêche", "/redaction/news/" ~ news_slug ~ "/submit", class="submit_news", confirm="Une fois la dépêche soumise en modération, vous ne pourrez plus la modifier avant sa publication. Confirmez‑vous sa soumission ?") }}
+  {% if news.urgent is defined and news.urgent %}
+    {{ button_to("Enlever l’urgence", "/redaction/news/" ~ news_slug ~ "/cancel_urgent", class="urgent_news") }}
+  {% else %}
+    {{ button_to("Marquer comme urgent", "/redaction/news/" ~ news_slug ~ "/urgent", class="urgent_news", confirm="Cette dépêche est‑elle urgente et doit‑elle être publiée au plus tôt ?") }}
+  {% endif %}
+{% endif %}
+{% if current_account is defined and current_account and (news.can_erase | default(current_account.can_erase | default(false))) %}
+  {{ button_to("Effacer la dépêche", "/redaction/news/" ~ news_slug ~ "/erase", class="erase_news", confirm="Confirmez‑vous vouloir supprimer cette dépêche ?") }}
+{% endif %}
+{% if current_account is defined and current_account and (news.can_followup | default(current_account.can_followup | default(false))) %}
+  <button id="followup" class="more">Relancer les rédacteurs</button>
+  <div id="followup_container" class="more_actions" style="display: none;">
+    <h1>Relancer l’équipe de rédaction</h1>
+    <p>
+      Vous pouvez envoyer un courriel de relance aux personnes ayant contribué à cette dépêche
+      pour leur demander de la finaliser.
+    </p>
+    <p>
+      N’hésitez pas à leur donner des précisions (date de sortie imminente, demande de précisions, etc.).
+    </p>
+    <h2>Courriel de relance</h2>
+    <form action="/redaction/news/{{ news_slug }}/followup" accept-charset="UTF-8" method="post">
+      {{ csrf_field() | safe }}
+      <article id="followup_mail">
+        <pre id="followup_header">{% include "news_notifications._followup_header_text" %}</pre>
+        <textarea name="message" id="message" rows="10">L’équipe d’animation vous encourage à finaliser la dépêche.</textarea>
+        <pre id="followup_footer">{% include "news_notifications._followup_footer_text" %}</pre>
+      </article>
+      <input type="submit" name="commit" value="Envoyer" />
+    </form>
+  </div>
+{% endif %}
+
+<article>
+  <strong>Attention&nbsp;:</strong>
+  pour éviter les conflits, une seule personne à la fois peut éditer un paragraphe donné.
+  En pratique, cela veut dire qu’un verrou est posé sur le paragraphe dès qu’une personne passe en mode édition pour ce paragraphe.
+  Le verrou est relâché quand la personne a fini de modifier le paragraphe ou il expirera au bout de vingt minutes.
+</article>
+{% endblock %}

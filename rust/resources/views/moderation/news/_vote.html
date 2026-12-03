@@ -1,0 +1,61 @@
+{% from "shared._macros" import button_to %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+<div id="news_vote">
+  <h1>Votes</h1>
+  <p>
+    Taille des équipes admin+modération&nbsp;: n&nbsp;=&nbsp;{{ amr_count | default(0) }}
+    <br />
+    Seuil d’acceptation (n/7&nbsp;votes)&nbsp;: &gt;&nbsp;{{ accept_threshold | default(0) }}
+    <br />
+    Seuil de refus (n/6&nbsp;votes)&nbsp;: &lt;&nbsp;{{ refuse_threshold | default(0) }}
+  </p>
+  <p>
+    <strong>Pour&nbsp;:</strong>
+    {{ news.voters_for | default('') }}
+  </p>
+  <p>
+    <strong>Contre&nbsp;:</strong>
+    {{ news.voters_against | default('') }}
+  </p>
+  {% if current_account is defined and current_account and (news.can_vote | default(current_account.can_vote | default(false))) %}
+    <div>
+      {{ button_to("Pour", "/nodes/" ~ news.node.id ~ "/vote/for", remote=true, class="vote_for") }}
+      ou
+      {{ button_to("Contre", "/nodes/" ~ news.node.id ~ "/vote/against", remote=true, class="vote_against") }}
+    </div>
+  {% endif %}
+
+  {% if news.published is defined and news.published %}
+    <p>
+      <strong>Dépêche publiée</strong>
+    </p>
+    {% if news.on_ppp is defined and news.on_ppp %}
+      <strong>Affichée en phare</strong>
+    {% elif current_account is defined and current_account and (current_account.can_ppp | default(false)) %}
+      {{ button_to("Mettre en phare", "/moderation/news/" ~ news_slug ~ "/ppp", class="ppp_news") }}
+    {% endif %}
+  {% elif news.refused is defined and news.refused %}
+    <p>
+      <strong>Dépêche refusée</strong>
+    </p>
+  {% else %}
+    {% if news.acceptable is defined and news.acceptable and current_account is defined and current_account and (current_account.can_accept | default(false)) %}
+      {{ button_to("Publier", "/moderation/news/" ~ news_slug ~ "/accept", class="publish_news") }}
+    {% elif news.refusable is defined and news.refusable and current_account is defined and current_account and (current_account.can_refuse | default(false)) %}
+      {{ button_to("Refuser", "/moderation/news/" ~ news_slug ~ "/refuse", class="refuse_news") }}
+      {% if news.node is defined and news.node and news.node.cc_licensed %}
+        {{ button_to("Renvoyer en rédaction", "/moderation/news/" ~ news_slug ~ "/rewrite", class="rewrite_news") }}
+      {% endif %}
+    {% elif current_account is defined and current_account and current_account.admin %}
+      <button id="admin_49_3" class="more">49.3 autoritaire</button>
+      <div class="more_actions" style="display: none;">
+        {{ button_to("Publier", "/moderation/news/" ~ news_slug ~ "/accept", class="publish_news") }}
+        {{ button_to("Refuser", "/moderation/news/" ~ news_slug ~ "/refuse", class="refuse_news") }}
+        {{ button_to("Voter à nouveau", "/moderation/news/" ~ news_slug ~ "/reset", class="reset_news") }}
+        {% if news.node is defined and news.node and news.node.cc_licensed %}
+          {{ button_to("Retour en rédaction", "/moderation/news/" ~ news_slug ~ "/rewrite", class="rewrite_news") }}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les pages du wiki - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom du wiki" href="/wiki.atom" />
+{% endblock %}
+
+{% block content %}
+<h1>Les pages du wiki</h1>
+{% set section_feeds = [{"href": "/wiki.atom", "title": "Flux Atom du wiki"}] %}
+{% if current_account is defined and current_account %}
+  {% set new_content_link %}<a href="/wiki/nouveau">Écrire une page de wiki</a>{% endset %}
+{% endif %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

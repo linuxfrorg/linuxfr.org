@@ -1,0 +1,29 @@
+{% from "shared._macros" import avatar_img, user_path %}
+<article class="content vcard">
+  <h2>
+    <a class="fn url" href="{{ user_path(user) }}">{{ user.name }}</a>
+  </h2>
+  <figure class="image">
+    {{ avatar_img(user, current_account | default(none)) }}
+  </figure>
+  {% if not (user.account is defined and user.account and user.account.active_for_authentication) %}
+    <p>
+      Compte fermé
+    </p>
+  {% endif %}
+  {% if user.homesite is defined and user.homesite %}
+    <p>
+      Site web personnel&nbsp;: <a class="url me" href="{{ user.homesite }}">{{ user.homesite }}</a>
+    </p>
+  {% endif %}
+  {% if current_account is defined and current_account and user.jabber_id is defined and user.jabber_id %}
+    <p>
+      Adresse XMPP&nbsp;: <a class="url" href="xmpp:{{ user.jabber_id }}">xmpp:{{ user.jabber_id }}</a>
+    </p>
+  {% endif %}
+  {% if current_account is defined and current_account and user.mastodon_url is defined and user.mastodon_url %}
+    <p>
+      Adresse Mastodon : <a class="url" href="{{ user.mastodon_url }}">Mastodon</a>
+    </p>
+  {% endif %}
+</article>

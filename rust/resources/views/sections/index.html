@@ -1,0 +1,20 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les sections - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Les sections</h1>
+  <div class="body">
+    {% for section in sections %}
+      <div class="section-{{ section.id }}">
+        <a href="/sections/{{ section.slug | default(section.cached_slug | default(section.id)) }}">
+          <img src="{{ section.image }}" alt="{{ section.title }}" title="{{ section.title }}" loading="lazy" />
+          <br />
+          {{ section.title }}
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

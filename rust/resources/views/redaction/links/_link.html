@@ -1,0 +1,8 @@
+{% from "shared._macros" import pluralize %}
+<li id="link_{{ link.id }}" class="link" lang="{{ link.lang }}" data-url="/redaction/links/{{ link.id }}/edit">
+  <a data-hit="{{ link.id }}" title="{{ link.url }}" hreflang="{{ link.lang }}" class="hit_counter" href="{{ link.url }}">{{ link.title }}</a>
+  ({{ pluralize(link.nb_clicks, 'clic') }})
+  <div class="actions">
+    <button class="edit">Modifier</button>
+  </div>
+</li>

@@ -1,0 +1,38 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les forums - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les forums</h1>
+
+<p><a href="/admin/forums/new">Créer un forum</a></p>
+
+{% if forums | length == 0 %}
+  <p>Aucun forum</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Actions</th>
+    </tr>
+    {% for forum in forums %}
+      {% set f_slug = forum.slug | default(forum.cached_slug | default(forum.id)) %}
+      <tr>
+        <td><a href="/forums/{{ f_slug }}">{{ forum.title }}</a></td>
+        <td>
+          {{ button_to("↑", "/admin/forums/" ~ f_slug ~ "/higher") }}
+          {{ button_to("↓", "/admin/forums/" ~ f_slug ~ "/lower") }}
+          <a href="/admin/forums/{{ f_slug }}/edit">Modifier</a>
+          {% if forum.active %}
+            {{ button_to("Archiver", "/admin/forums/" ~ f_slug ~ "/archive", confirm="Archiver le forum ?", class="archive_button") }}
+          {% else %}
+            {{ button_to("Réouvrir", "/admin/forums/" ~ f_slug ~ "/reopen", confirm="Réouvrir le forum ?", class="reopen_button") }}
+          {% endif %}
+          {{ button_to("Supprimer", "/admin/forums/" ~ f_slug, method="delete", confirm="Supprimer le forum ?", class="delete_button") }}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

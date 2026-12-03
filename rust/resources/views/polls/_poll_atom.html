@@ -1,0 +1,26 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set poll_slug = poll.slug | default(poll.cached_slug | default(poll.id)) -%}
+{%- set url = base_url ~ '/sondages/' ~ poll_slug -%}
+{%- set poll_node = poll.node if (poll.node is defined and poll.node) else poll -%}
+{%- set entry_html -%}
+<ul>{% for answer in poll.answers | default([]) %}<li>{{ answer.answer }}</li>{% endfor %}</ul><div><a href="{{ url }}.epub">Télécharger ce contenu au format EPUB</a></div>    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ poll_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:Poll/{{ poll.id }}</id>
+    <published>{{ poll_node.created_at | default(poll.created_at | default('')) }}</published>
+    <updated>{{ poll.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ poll.title }}</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ poll_node.user.name if (poll_node.user is defined and poll_node.user) else '' }}</name>
+    </author>
+    {% for tag in poll_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ poll_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

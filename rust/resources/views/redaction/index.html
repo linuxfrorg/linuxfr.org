@@ -1,0 +1,101 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to, pluralize %}
+
+{% block title %}Rédaction - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux atom des dépêches en cours de rédaction" href="/redaction/news.atom" />
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des dépêches en cours de modération" href="/redaction/news/moderation.atom" />
+{% endblock %}
+
+{% block content %}
+<aside class="more">
+  <div id="top_redactors">
+    <h1>Personnes les plus actives en rédaction</h1>
+    <ol>
+      {% for stat in stats.top_month | default([]) %}
+        <li>[{{ stat.cnt }}] <a href="/users/{{ stat.cached_slug }}">{{ stat.name }}</a></li>
+      {% endfor %}
+    </ol>
+    <p>
+      <a href="/statistiques/redaction">Autres statistiques sur la rédaction</a>
+    </p>
+  </div>
+
+  <div id="redaction_board">
+    <h1>Tribune de rédaction</h1>
+    {% with box = false %}
+      {% include "boards._large" %}
+    {% endwith %}
+  </div>
+</aside>
+
+<div id="main_board">
+  <div class="notice">
+    {% set tip = random_tip | default(0) %}
+    {% if tip == 0 %}
+      <a href="/news/une-liste-de-diffusion-pour-les-redacteurs-de-linuxfr-org">Avez‑vous pensé à vous abonner à la liste de diffusion de la rédaction ?</a>
+    {% elif tip == 1 %}
+      <a href="/wiki/redaction">Avez‑vous lu la page d’aide à la rédaction ?</a>
+    {% elif tip == 2 %}
+      <a href="/compte/modifier">Certains auteurs et certaines autrices sont récompensés par des livres. Pensez à vérifier votre adresse de courriel (c’est le seul moyen de vous contacter depuis le site)</a>
+    {% elif tip == 3 %}
+      <a href="/regles_de_moderation">Connaissez‑vous les règles de modération ?</a>
+    {% else %}
+      <a href="https://ccsearch.creativecommons.org/?search=tux&amp;licenses=ALL-%24&amp;licenses=ALL-MOD&amp;search_fields=title&amp;search_fields=creator&amp;search_fields=tags&amp;per_page=20&amp;work_types=photos&amp;providers=500px&amp;providers=flickr">Connaissez‑vous le moteur de recherche de photos sous licence Creative Commons ?</a>
+    {% endif %}
+  </div>
+
+  <h2>{{ pluralize(drafts | length, "dépêche") }} en cours de rédaction</h2>
+  {{ button_to("Commencer une nouvelle dépêche", "/redaction/news", class="create_news") }}
+  {% if drafts | length == 0 %}
+    <p>Aucune dépêche.</p>
+  {% else %}
+    <div id="news">
+      {% for n in drafts %}
+        {% set n_slug = n.slug | default(n.cached_slug | default(n.id)) %}
+        {% set activity = n.node is defined and n.node and n.node.board_status is defined and n.node.board_status == 'new_board' %}
+        <div class="news{% if activity %} activity{% endif %}">
+          <div class="pen">
+            <a href="/redaction/news/{{ n_slug }}">
+              <img src="/images/icones/pen.svg" alt="Éditer la dépêche" />
+            </a>
+          </div>
+          <div class="meta">
+            {% if activity %}
+              <img src="/images/icones/chat.svg" alt="Nouveaux !" title="Il y a de l’activité sur cette dépêche" width="16px" />
+            {% endif %}
+            {{ n.user.name if (n.user is defined and n.user) else (n.author_name | default('')) }}
+            {% if n.nb_editors is defined and n.nb_editors > 0 %}
+              &amp; {{ pluralize(n.nb_editors, "participant") }}
+            {% endif %}
+          </div>
+          <h3><a href="/redaction/news/{{ n_slug }}">{{ n.title }}</a></h3>
+          Modifiée le {{ n.updated_at | date(format='%d %B %Y à %H:%M') }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <h2>{{ pluralize(news | length, "dépêche") }} en cours de modération</h2>
+  <div class="notice">
+    L’accès à l’espace de modération est réservé aux équipes de modération et d’administration.
+    Seuls les titres des dépêches en modération sont visibles des autres personnes authentifiées.
+  </div>
+  {% if news | length == 0 %}
+    Aucune dépêche.
+  {% else %}
+    <div id="candidate_news">
+      {% for n in news %}
+        <div class="news">
+          {% if current_account is defined and current_account and current_account.amr %}
+            <h3><a href="/moderation/news/{{ n.slug | default(n.cached_slug | default(n.id)) }}">{{ n.title }}</a></h3>
+          {% else %}
+            <h3>{{ n.title }}</h3>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

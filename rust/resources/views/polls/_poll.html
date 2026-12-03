@@ -1,0 +1,24 @@
+{% set record = poll %}
+{% set poll_slug = poll.slug | default(poll.cached_slug | default(poll.id)) %}
+{% set article_title %}<a class="topic" href="/sondages">Sondage</a> <a href="/sondages/{{ poll_slug }}">{{ poll.title }}</a>{% endset %}
+{% set article_body %}
+  {% if poll.explanations is defined and poll.explanations %}
+    <div class="explanations">{{ poll.explanations | safe }}</div>
+  {% endif %}
+  {% with id_suffix = "" %}
+    {% if poll.answerable is not defined or poll.answerable %}
+      {% include "polls._answers_current" %}
+    {% else %}
+      {% include "polls._answers_archived" %}
+    {% endif %}
+  {% endwith %}
+{% endset %}
+{% set article_actions %}
+  {% if current_account is defined and current_account and (poll.can_update | default(current_account.can_update | default(false))) %}
+    <a class="action" href="/moderation/sondages/{{ poll_slug }}/edit">Modifier</a>
+  {% endif %}
+  {% if poll.answerable is not defined or poll.answerable %}
+    <a class="action" href="/sondages/{{ poll_slug }}?results=1">Afficher les résultats</a>
+  {% endif %}
+{% endset %}
+{% include "nodes._content" %}

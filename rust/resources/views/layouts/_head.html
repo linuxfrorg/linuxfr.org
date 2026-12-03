@@ -1,0 +1,28 @@
+<head>
+  <meta charset="utf-8" />
+  <title>{% if _head_title is defined and _head_title %}{{ _head_title | safe }}{% elif titles is defined and titles %}{{ titles | join(' - ') | safe }}{% elif title is defined and title %}{{ title | safe }}{% else %}LinuxFr.org{% endif %}</title>
+  <style type="text/css">header#branding h1 { background-image: url({{ logo_image | default('/images/logos/default.png') }}) }</style>
+  {%- if current_stylesheet is defined and current_stylesheet -%}
+    {%- set ss = current_stylesheet -%}
+  {%- elif current_account is defined and current_account and current_account.stylesheet_url is defined and current_account.stylesheet_url -%}
+    {%- set ss = current_account.stylesheet_url -%}
+  {%- else -%}
+    {%- set ss = '/assets/application.css' -%}
+  {%- endif -%}
+  {%- if not (ss is startingwith('/')) and not (ss is startingwith('http')) -%}{%- set ss = '/assets/' ~ ss ~ ('' if (ss is endingwith('.css')) else '.css') -%}{%- endif -%}
+  <link rel="stylesheet" href="{{ ss }}" />
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.png" />
+  <meta name="viewport" content="width=device-width" />
+  {% if _head_author is defined and _head_author %}
+  <meta name="author" content="{{ _head_author }}" />
+  {% elif author is defined and author %}
+  <meta name="author" content="{{ author }}" />
+  {% endif %}
+  <meta name="description" content="{% if _head_description is defined and _head_description %}{{ _head_description }}{% elif description is defined and description %}{{ description }}{% else %}L’actualité du logiciel libre et des sujets voisins (DIY, Open Hardware, Open Data, les Communs, etc.), sur un site francophone contributif géré par une équipe bénévole par et pour des libristes enthousiastes{% endif %}" />
+  <meta name="keywords" content="{% if _head_keywords is defined and _head_keywords %}{{ _head_keywords }}{% elif keywords is defined and keywords %}{% if keywords is sequence and keywords is not string %}{{ keywords | join(', ') }}{% else %}{{ keywords }}{% endif %}{% else %}Linux, Logiciel, Libre, GNU, Free, Software, Actualité, Forum, Communauté{% endif %}" />
+  {% if (_head_dont_index is defined and _head_dont_index) or (dont_index is defined and dont_index) %}
+  <meta name="robots" content="noindex, nofollow" />
+  {% endif %}
+  {% if _head_feeds is defined and _head_feeds %}{{ _head_feeds | safe }}{% elif feeds is defined and feeds %}{% for link, ftitle in feeds %}<link rel="alternate" type="application/atom+xml" title="{{ ftitle }}" href="{{ link }}" />{% endfor %}{% endif %}
+  {% if _head_links is defined and _head_links %}{{ _head_links | safe }}{% elif links is defined and links %}{% for link, rel in links %}<link rel="{{ rel }}" href="{{ link }}" />{% endfor %}{% endif %}
+</head>

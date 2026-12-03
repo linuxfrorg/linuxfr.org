@@ -1,0 +1,33 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(bookmark) }}
+
+<p>
+  <label for="bookmark_title">Sujet du lien</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ bookmark.title | default(old('bookmark.title', '')) }}" name="bookmark[title]" id="bookmark_title" />
+</p>
+<p>
+  <label for="bookmark_link">Lien à partager</label>
+  <input autocomplete="off" required="required" spellcheck="false" maxlength="2047" size="2047" type="text" value="{{ bookmark.link | default(old('bookmark.link', '')) }}" name="bookmark[link]" id="bookmark_link" />
+</p>
+<p>
+  <label for="bookmark_lang">Langue</label>
+  <select required="required" name="bookmark[lang]" id="bookmark_lang">
+    <option value=""></option>
+    {% for lang_name, lang_code in langs | default([]) %}
+      <option value="{{ lang_code }}"{% if bookmark.lang is defined and bookmark.lang == lang_code %} selected="selected"{% endif %}>{{ lang_name }}</option>
+    {% endfor %}
+  </select>
+</p>
+<p></p>
+{% if bookmark.new_record is not defined or bookmark.new_record %}
+  <p>
+    <label for="tags">Tags</label>
+    <input type="text" name="tags" id="tags" value="{{ tags_param | default(old('tags', '')) }}" class="autocomplete" data-url="/tags/autocomplete" size="100" />
+  </p>
+{% endif %}
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="bookmark_preview" />
+  {% if preview_mode is defined and preview_mode and (bookmark.valid is not defined or bookmark.valid) %}
+    <input type="submit" name="commit" value="Poster le lien" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

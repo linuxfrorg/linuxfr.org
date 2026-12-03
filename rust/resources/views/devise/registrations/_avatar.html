@@ -1,0 +1,23 @@
+{% from "shared._macros" import messages_on_error, avatar_img %}
+<h2>Changer d’avatar</h2>
+<form action="/compte" enctype="multipart/form-data" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {{ messages_on_error(account) }}
+  <figure class="image">
+    {{ avatar_img(account.user, current_account | default(none)) }}
+  </figure>
+  <p>
+    <label for="account_user_attributes_avatar">Avatar</label>
+    <input accept="image/*" type="file" name="account[user_attributes][avatar]" id="account_user_attributes_avatar" />
+  </p>
+  <p>
+    <label for="account_user_attributes_custom_avatar_url">Je préfère que mon avatar soit téléchargé depuis cette adresse&nbsp;: </label>
+    <input value="" type="url" name="account[user_attributes][custom_avatar_url]" id="account_user_attributes_custom_avatar_url" />
+  </p>
+  <input type="hidden" value="{{ account.user.id }}" name="account[user_attributes][id]" id="account_user_attributes_id" />
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>

@@ -1,0 +1,21 @@
+{%- set wp_slug = edition.slug | default(edition.cached_slug | default(edition.id)) -%}
+<div id="wiki_edition" class="box">
+  <h1>Éditions</h1>
+  <p>
+    <a href="/wiki/{{ wp_slug }}/modifier">Éditer</a>
+  </p>
+  <p>
+    Modifié le
+    {{ edition.versions[0].created_at | date(format='%d %B %Y') if (edition.versions is defined and edition.versions | length > 0) else '' }}
+  </p>
+  <p>
+    Les dernières modifications&nbsp;:
+  </p>
+  <ul>
+    {% for v in edition.versions | default([]) %}
+      <li>
+        <a href="/wiki/{{ wp_slug }}/revisions/{{ v.version }}">{{ v.author_name }}&nbsp;: {{ v.message }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

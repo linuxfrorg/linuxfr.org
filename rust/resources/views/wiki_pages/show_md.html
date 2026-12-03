@@ -1,0 +1,4 @@
+{% autoescape false %}{% with content = wiki_page %}{% include "nodes._front_matter_md" %}{% endwith %}
+
+{{ wiki_page.versions[0].body if (wiki_page.versions is defined and wiki_page.versions | length > 0) else (wiki_page.wiki_body | default('')) }}
+{% endautoescape %}

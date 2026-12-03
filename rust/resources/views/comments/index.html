@@ -1,0 +1,16 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les commentaires - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Les commentaires</h1>
+  <ul class="comments_list">
+    {% for comment in comments %}
+      <li class="comment" id="comment-{{ comment.id }}">
+        {% include "comments._comment" %}
+      </li>
+    {% endfor %}
+  </ul>
+</main>
+{% endblock %}

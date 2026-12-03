@@ -1,0 +1,21 @@
+{% extends "layouts.application" %}
+
+{% block title %}Images externes bloquées - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Images externes bloquées</h1>
+
+{% if images is defined and images | length > 0 %}
+  <p>Liste des images externes bloquées&nbsp;:</p>
+{% else %}
+  <p>Aucune image externe bloquée actuellement</p>
+{% endif %}
+
+<ul>
+  {% for image in images %}
+    <li>
+      <pre>{{ image.link | safe }}{% if not image.blocked %} ⚠ image non bloquée{% endif %}</pre>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import content_path %}
+
+{% block title %}Écrire un commentaire - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Écrire un commentaire</h1>
+
+  <p>
+    Des <a href="/regles_de_moderation">règles de modération</a> sont applicables aux commentaires (et au reste du site).
+  </p>
+
+  {% if comment.parent is defined and comment.parent %}
+    <p>
+      <a href="{{ content_path(comment.content) }}">Retourner au contenu associé</a>
+    </p>
+    <div id="comments">
+      <ul class="threads">
+        <li id="comment-{{ comment.parent.id }}" class="{{ comment.parent.css_class | default('comment score' ~ (comment.parent.bound_score | default(0))) }}">
+          {% with comment = comment.parent %}
+            {% include "comments._comment" %}
+          {% endwith %}
+          {% if preview_mode is defined and preview_mode %}
+            {% with preview = comment %}{% include "comments._preview" %}{% endwith %}
+          {% endif %}
+        </li>
+      </ul>
+      {% if comment.parent.bound_score | default(0) == -10 %}
+        <div class="notice">
+          <strong>Do not feed the troll!</strong>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    {% with item = comment.node.content %}{% include "nodes._render_content" %}{% endwith %}
+    <div id="comments">
+      {% if preview_mode is defined and preview_mode and (comment.valid is not defined or comment.valid) %}
+        {% with preview = comment %}{% include "comments._preview" %}{% endwith %}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <form action="/nodes/{{ node.id }}/comments#comment_new" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    <input type="hidden" value="{{ comment.parent_id | default('') }}" name="comment[parent_id]" id="comment_parent_id" />
+    {% include "comments._form" %}
+  </form>
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

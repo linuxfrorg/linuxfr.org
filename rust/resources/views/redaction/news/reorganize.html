@@ -1,0 +1,74 @@
+{% extends "layouts.chat_n_edit" %}
+{% from "shared._macros" import messages_on_error %}
+
+{% block title %}{{ news.title }} - LinuxFr.org{% endblock %}
+
+{% block toolpanel %}
+  {% with enable_reassign = false %}
+    {% include "redaction.news._toolpanel" %}
+  {% endwith %}
+{% endblock %}
+
+{% block toolbar %}
+  {% include "redaction.news._toolbar" %}
+{% endblock %}
+
+{% block content %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+{% with show_backlink = false %}
+  {% include "redaction.news._topbar" %}
+{% endwith %}
+
+<article>
+  {{ messages_on_error(news) }}
+  <form action="/redaction/news/{{ news_slug }}/reorganized" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    <p>
+      <label for="news_section_id">Section</label>
+      <select name="news[section_id]" id="news_section_id">
+        {% for sec in (sections_published | default(sections | default([]))) %}
+          <option value="{{ sec.id }}"{% if news.section_id is defined and news.section_id == sec.id %} selected="selected"{% endif %}>{{ sec.title }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="news_title">Titre</label>
+      <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ news.title | default('') }}" name="news[title]" id="news_title" />
+    </p>
+    <p>
+      <label for="news_wiki_body">Chapeau</label>
+      <textarea required="required" spellcheck="true" class="markItUp" name="news[wiki_body]" id="news_wiki_body">{{ news.wiki_body | default('') }}</textarea>
+    </p>
+    <div id="form_links">
+      <fieldset>
+        <label id="label-link-name">Nom du lien</label>
+        <label id="label-link-url">Adresse</label>
+        <label id="label-link-lang">langue</label>
+        <label id="label-link-actions">actions</label>
+      </fieldset>
+      {% for l in news.links | default([]) %}
+        <fieldset class="link">
+          <input type="text" value="{{ l.title | default('') }}" name="news[links_attributes][{{ loop.index0 }}][title]" id="news_links_attributes_{{ loop.index0 }}_title" />
+          <input type="url" value="{{ l.url | default('') }}" name="news[links_attributes][{{ loop.index0 }}][url]" id="news_links_attributes_{{ loop.index0 }}_url" />
+          <select name="news[links_attributes][{{ loop.index0 }}][lang]" id="news_links_attributes_{{ loop.index0 }}_lang">
+            {% for lang_name, lang_code in langs | default([]) %}
+              <option value="{{ lang_code }}"{% if l.lang is defined and l.lang == lang_code %} selected="selected"{% endif %}>{{ lang_name }}</option>
+            {% endfor %}
+          </select>
+        </fieldset>
+        {% if l.id is defined and l.id %}
+          <input type="hidden" value="{{ l.id }}" name="news[links_attributes][{{ loop.index0 }}][id]" id="news_links_attributes_{{ loop.index0 }}_id" />
+        {% endif %}
+      {% endfor %}
+    </div>
+    <p>
+      <label for="news_wiki_second_part">Contenu de la dépêche</label>
+      <textarea spellcheck="true" class="markItUp" name="news[wiki_second_part]" id="news_wiki_second_part">{{ news.wiki_second_part | default('') }}</textarea>
+    </p>
+    <p>
+      <input type="submit" name="commit" value="OK" />
+    </p>
+  </form>
+</article>
+{% endblock %}

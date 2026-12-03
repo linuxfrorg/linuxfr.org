@@ -1,0 +1,14 @@
+<p>
+  <label for="wiki_page_wiki_body">Contenu</label>
+  <textarea required="required" spellcheck="true" class="markItUp" name="wiki_page[wiki_body]" id="wiki_page_wiki_body">{{ wiki_page.wiki_body | default(old('wiki_page.wiki_body', '')) }}</textarea>
+</p>
+<p>
+  <label for="wiki_page_message">Description de la modification</label>
+  <input autocomplete="off" spellcheck="true" maxlength="250" size="80" type="text" value="{{ wiki_page.message | default(old('wiki_page.message', '')) }}" name="wiki_page[message]" id="wiki_page_message" />
+</p>
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="wiki_preview" />
+  {% if preview_mode is defined and preview_mode and (wiki_page.valid is not defined or wiki_page.valid) %}
+    <input type="submit" name="commit" value="{{ 'Créer' if (wiki_page.new_record is defined and wiki_page.new_record) else 'Mettre à jour' }}" />
+  {% endif %}
+</p>

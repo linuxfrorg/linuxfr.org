@@ -1,0 +1,176 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, translate_content_type, day_name %}
+
+{% block title %}Statistiques sur les contenus - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur les contenus</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#type">par type</a></li>
+      <li><a href="#annee">par an</a></li>
+      <li><a href="#mois">par mois</a></li>
+      <li><a href="#jour">par jour de la semaine</a></li>
+      <li><a href="#taille">par taille</a></li>
+      <li><a href="#licence">par licence</a></li>
+    </ul>
+
+    {% if stats.contents["Total"] | default(0) > 1 %}
+      <h2 id="type">Répartition par type des {{ stats.contents["Total"] }}&nbsp;contenus</h2>
+    {% else %}
+      <h2 id="type">Répartition par type</h2>
+    {% endif %}
+    <ul>
+      <li>{{ pluralize(stats.contents["Diary"], "journal", "journaux") }}</li>
+      <li>{{ pluralize(stats.contents["Post"], "entrée") }} de forums</li>
+      <li>
+        {{ pluralize(stats.contents["News"], "dépêche") }}, plus {{ stats.news["draft"] }} en rédaction, {{ stats.news["candidate"] }} en modération, {{ pluralize(stats.news["refused"], "refusée") }} (et encore en base de données).
+        {% if stats.contents["News"] | default(0) | int > 0 %}
+          Publication sous {{ pluralize(stats.nb_news_authors, "nom") }} par {{ pluralize(stats.nb_news_accounts, "utilisateur") }}.
+        {% endif %}
+      </li>
+      <li>{{ pluralize(stats.contents["Tracker"], "entrée") }} dans le système de suivi</li>
+      <li>{{ pluralize(stats.contents["Poll"], "sondage") }}</li>
+      <li>{{ pluralize(stats.contents["WikiPage"], "page") }} de wiki</li>
+      <li>{{ pluralize(stats.contents["Bookmark"], "lien") }}</li>
+    </ul>
+
+    {% if stats.contents["Total"] | default(0) > 1 %}
+      <h2 id="annee">Répartition annuelle des {{ stats.contents["Total"] }}&nbsp;contenus</h2>
+    {% else %}
+      <h2 id="annee">Répartition annuelle</h2>
+    {% endif %}
+
+    <table>
+      {% set maxval = stats.contents_by_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Type</th>
+        <th>Nombre de contenus publiés</th>
+      </tr>
+      {% for year, content in stats.contents_by_year | items %}
+        {% for type, cnt in content | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ content | length }}">{{ year }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+            </td>
+            <td>
+              <div class="stat content{{ type | lower }}" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+
+    {% if stats.contents["Total"] | default(0) > 1 %}
+      <h2 id="mois">Répartition mensuelle des {{ stats.contents["Total"] }}&nbsp;contenus publiés</h2>
+    {% else %}
+      <h2 id="mois">Répartition mensuelle</h2>
+    {% endif %}
+
+    <table>
+      {% set maxval = stats.contents_by_month_max | default(1) %}
+      <tr>
+        <th>Mois</th>
+        <th>Type</th>
+        <th>Nombre de contenus publiés</th>
+      </tr>
+      {% for month, content in stats.contents_by_month | items %}
+        {% for type, cnt in content | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ content | length }}">{{ month[4:6] ~ ' ' ~ month[0:4] }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+            </td>
+            <td>
+              <div class="stat content{{ type | lower }}" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+
+    <h2 id="jour">Répartition du nombre de contenus par jour de la semaine</h2>
+    {% if stats.contents["Total"] | default(0) > 1 %}
+      {% set maxval = stats.contents_by_day_max | default(1) %}
+      <table>
+        <tr>
+          <th>Jour</th>
+          <th>Nombre de contenus publiés</th>
+        </tr>
+        {% for day in stats.contents_by_day %}
+          <tr>
+            <td class="stat">{{ day_name(day["day"]) }}</td>
+            <td>
+              <div class="stat misc" style="width: {{ ((width_stats * day["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ day["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      Aucun contenu
+    {% endif %}
+
+    <h2 id="taille">Évolution de la taille moyenne des dépêches publiées</h2>
+    {% if stats.news["published"] | default(0) > 0 %}
+      {% set maxval = stats.news_size_max | default(1) %}
+      <table></table>
+      <table>
+        <tr>
+          <th>Année</th>
+          <th>Taille moyenne des dépêches (en octets, mise en forme comprise)</th>
+        </tr>
+        {% for entry in stats.news_size %}
+          <tr>
+            <td class="stat">{{ entry["year"] }}</td>
+            <td>
+              <div class="stat misc" style="width: {{ ((width_stats * entry["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ entry["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      Aucune dépêche publiée
+    {% endif %}
+
+    <h2 id="licence">Évolution du pourcentage de contenus sous licence CC&nbsp;By‑SA</h2>
+    {% if stats.contents_by_license is defined and stats.contents_by_license | length > 0 %}
+      <table>
+        <th>Année</th>
+        <th>Type</th>
+        <th>Pourcentage de dépêches et journaux sous licence Creative&nbsp;Commons&nbsp;By‑SA</th>
+        {% for year, content in stats.contents_by_license | items %}
+          {% for type, cnt in content | items %}
+            <tr>
+              {% if loop.first %}
+                <td class="stat" rowspan="{{ content | length }}">{{ year }}</td>
+              {% endif %}
+              <td>
+                <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+              </td>
+              <td>
+                <div class="stat content{{ type | lower }}" style="width: {{ (width_stats * cnt / 100) | int }}px;">{{ cnt }}</div>
+              </td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </table>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

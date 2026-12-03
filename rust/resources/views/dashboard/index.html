@@ -1,0 +1,21 @@
+{% extends "layouts.application" %}
+
+{% block title %}Votre tableau de bord - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <div class="notice">
+    La page de wiki <a href="/wiki/decouvrir-linuxfr">Découvrir LinuxFr.org</a> donne quelques astuces pour mieux utiliser le site.
+  </div>
+
+  <h1>Votre tableau de bord</h1>
+
+  {% include "dashboard._drafts" %}
+  {% include "dashboard._candidates" %}
+  {% with contents = nodes %}
+    {% include "dashboard._nodes" %}
+  {% endwith %}
+  {% include "dashboard._comments" %}
+  {% include "dashboard._trackers" %}
+</main>
+{% endblock %}

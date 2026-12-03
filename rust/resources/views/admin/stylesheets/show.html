@@ -1,0 +1,34 @@
+{% extends "layouts.application" %}
+
+{% block title %}Feuilles de style - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Feuilles de style</h1>
+
+<div class="instructions_new_stylesheet">
+  <h2>Instructions pour ajouter une feuille de style alternative</h2>
+  <ol>
+    <li>ajouter le fichier <code>&lt;nom_de_la_feuille&gt;.css</code> dans le répertoire <code>app/assets/stylesheets/contrib/</code> ;</li>
+    <li>prendre une capture d’écran et l’enregistrer sous <code>&lt;public/stylesheets/contrib/nom_de_la_feuille&gt;.png</code> ;</li>
+    <li>faire un commit du tout avec&nbsp;Git&nbsp;: <code>git add app/assets/stylesheets public/stylesheets &amp;&amp; git ci -m "New stylesheet: &lt;nom_de_la_feuille&gt;"</code>.</li>
+  </ol>
+</div>
+
+<div class="capture_new_stylesheet">
+  <h2>Prendre une capture d’écran d’une feuille de style</h2>
+  <p class="note">
+    <strong>Important&nbsp;:</strong>
+    <a href="https://imagemagick.org/">ImageMagick</a> et <a href="https://phantomjs.org/">PhantomJS</a> doivent être installés sur le serveur !
+  </p>
+  <p class="note">
+    <strong>Important&nbsp;:</strong>
+    Cela ne fonctionne en local qu’à condition de lancer un deuxième «&nbsp;thin&nbsp;» avec <code>./script/rails s thin -p 3001 -P tmp/pids/other.pid</code>.
+    <form action="/admin/stylesheet" accept-charset="UTF-8" method="post">
+      {{ csrf_field() | safe }}
+      <label for="url">Adresse de la feuille de style</label>
+      <input type="url" id="url" name="url" />
+      <input type="submit" value="OK" />
+    </form>
+  </p>
+</div>
+{% endblock %}

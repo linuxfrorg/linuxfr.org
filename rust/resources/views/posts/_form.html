@@ -1,0 +1,32 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(post) }}
+
+<p>
+  <label for="post_forum_id">Forum</label>
+  <select required="required" name="post[forum_id]" id="post_forum_id">
+    <option value=""></option>
+    {% for ftitle, fid in forums_select_list | default([]) %}
+      <option value="{{ fid }}"{% if post.forum_id is defined and post.forum_id == fid %} selected="selected"{% endif %}>{{ ftitle }}</option>
+    {% endfor %}
+  </select>
+</p>
+<p>
+  <label for="post_title">Sujet du message</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ post.title | default(old('post.title', '')) }}" name="post[title]" id="post_title" />
+</p>
+<p>
+  <label for="post_wiki_body">Message complet</label>
+  <textarea required="required" spellcheck="true" class="markItUp" name="post[wiki_body]" id="post_wiki_body">{{ post.wiki_body | default(old('post.wiki_body', '')) }}</textarea>
+</p>
+{% if post.new_record is not defined or post.new_record %}
+  <p>
+    <label for="tags">Tags</label>
+    <input type="text" name="tags" id="tags" value="{{ tags_param | default(old('tags', '')) }}" class="autocomplete" data-url="/tags/autocomplete" size="100" />
+  </p>
+{% endif %}
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="post_preview" />
+  {% if preview_mode is defined and preview_mode and (post.valid is not defined or post.valid) %}
+    <input type="submit" name="commit" value="Poster le message" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

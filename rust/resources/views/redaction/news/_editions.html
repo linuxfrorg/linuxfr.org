@@ -1,0 +1,10 @@
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+<div id="news_revisions" data-chan="{{ news_revisions_chan | default('') }}">
+  <ul>
+    {% for v in news.versions | default([]) %}
+      <li>
+        <a href="/redaction/news/{{ news_slug }}/revisions/{{ v.version }}">{{ v.author_name }}&nbsp;: {{ v.message }} - {{ v.created_at | date(format='%d %B %Y à %H:%M') }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

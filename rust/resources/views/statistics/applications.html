@@ -1,0 +1,99 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}Statistiques sur les applications (API OAuth2) - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="tags" class="statistics">
+  <h1>Statistiques sur les applications (API OAuth2)</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+    <p>
+      Des <a href="/developpement">API pour le développement</a> sont disponibles pour réaliser des applications ou des sites web interagissant avec le site LinuxFr.org.
+    </p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#general">général</a></li>
+      <li><a href="#anneejetons">applications par année</a></li>
+      <li><a href="#anneeautorisations">autorisations par année</a></li>
+      <li><a href="#anneejetons">jetons d’applications par année</a></li>
+    </ul>
+
+    <h2 id="general">Général</h2>
+    <ul>
+      <li>{{ pluralize(stats.applications, "application créée", "applications créées") }} par {{ pluralize(stats.applications_distinct_owners, "utilisatrice et utilisateur", "utilisatrices et utilisateurs distincts") }}</li>
+      <li>{{ pluralize(stats.access_grants, "autorisation créée", "autorisations créées") }} pour {{ pluralize(stats.access_grants_distinct_applications, "application", "applications distinctes") }}</li>
+      <li>{{ pluralize(stats.access_tokens["total"], "jeton d’application créé", "jetons d’applications créés") }} pour {{ pluralize(stats.access_tokens_distinct_applications, "application", "applications distinctes") }}, avec {{ pluralize(stats.access_tokens["00"], "jeton actif (utilisé", "jetons actifs (utilisés") }} au cours des 24&nbsp;dernières heures), {{ pluralize(stats.access_tokens["10"], "utilisable", "utilisables") }} et {{ pluralize(stats.access_tokens["11"], "périmé", "périmés") }}</li>
+    </ul>
+
+    <h2 id="annee">Répartition annuelle des {{ pluralize(stats.applications, "application") }}</h2>
+    <table>
+      {% set maxval = stats.applications_by_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Nombre d’applications</th>
+      </tr>
+      {% for year, cnt in stats.applications_by_year | items %}
+        <tr>
+          <td>
+            <div class="stat">{{ year }}</div>
+          </td>
+          <td>
+            <div class="stat content" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <h2 id="anneeautorisations">Répartition annuelle des&nbsp;{{ pluralize(stats.access_grants, "autorisation", "autorisations") }}</h2>
+    <table>
+      {% set maxval = stats.access_grants_by_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Nombre d’autorisations</th>
+      </tr>
+      {% for year, cnt in stats.access_grants_by_year | items %}
+        <tr>
+          <td>
+            <div class="stat">{{ year }}</div>
+          </td>
+          <td>
+            <div class="stat content" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <h2 id="anneejetons">Répartition annuelle des {{ pluralize(stats.access_tokens["total"], "jeton d’application", "jetons d’applications") }}</h2>
+    <table>
+      {% set maxval = stats.access_tokens_by_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>État</th>
+        <th>Nombre de jetons</th>
+      </tr>
+      {% for year, token in stats.access_tokens_by_year | items %}
+        {% for inactive, cnt in token | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ token | length }}">{{ year }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content">{{ "périmé" if (inactive | int) == 1 else "utilisable" }}</div>
+            </td>
+            <td>
+              <div class="stat content" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+  </div>
+</main>
+{% endblock %}

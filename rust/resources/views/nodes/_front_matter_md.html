@@ -1,0 +1,13 @@
+{% autoescape false %}{% from "shared._macros" import content_url %}URL:     {{ content_url(content) }}
+Title:   {{ content.title }}
+Authors: {{ content.node.user.name if (content.node is defined and content.node and content.node.user is defined and content.node.user) else '' }}
+{% if content.edited_by is defined and content.edited_by -%}
+         {% for u in content.edited_by %}{% if not loop.first %}{% if loop.last %} et {% else %}, {% endif %}{% endif %}{{ u.name }}{% endfor %}
+{% endif -%}
+Date:    {{ content.created_at }}
+{% if content.node is defined and content.node and content.node.cc_licensed -%}
+License: CC By-SA
+{% endif -%}
+Tags:    {% if content.node is defined and content.node and content.node.popular_tags is defined %}{% for tag in content.node.popular_tags %}{% if not loop.first %}{% if loop.last %} et {% else %}, {% endif %}{% endif %}{{ tag.name }}{% endfor %}{% endif %}
+Score:   {{ content.score }}
+{% endautoescape %}

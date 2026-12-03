@@ -1,0 +1,13 @@
+{% if poll is defined and poll %}
+  <div id="poll_box" class="box">
+    <h1><a href="/sondages">Sondage</a></h1>
+    <h2><a href="/sondages/{{ poll.slug | default(poll.cached_slug | default(poll.id)) }}?results=1">{{ poll.title }}</a></h2>
+    {% with id_suffix = "_sidebar" %}
+      {% if poll.answerable is not defined or poll.answerable %}
+        {% include "polls._answers_current" %}
+      {% else %}
+        {% include "polls._answers_archived" %}
+      {% endif %}
+    {% endwith %}
+  </div>
+{% endif %}

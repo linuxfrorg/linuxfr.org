@@ -1,0 +1,17 @@
+{% from "shared._macros" import news_posted_by %}
+{% set record = news %}
+{% set sec_slug = news.section.slug | default(news.section.cached_slug | default(news.section.id)) %}
+{% set news_slug = news.slug | default(news.cached_slug | default(news.id)) %}
+{% set article_title %}<a class="topic" href="/sections/{{ sec_slug }}">{{ news.section.title }}</a> <a href="/redaction/news/{{ news_slug }}">{{ news.title }}</a>{% endset %}
+{% set article_meta %}{{ news_posted_by(news, current_account | default(none), current_user | default(none)) }}{% endset %}
+{% set article_image %}<a href="/sections/{{ sec_slug }}"><img src="{{ news.section.image }}" alt="{{ news.section.title }}" /></a>{% endset %}
+{% set article_body %}
+  {{ news.body | default('') | safe }}
+  <ul>
+    {% for link in news.links | default([]) %}
+      {% include "links._link" %}
+    {% endfor %}
+  </ul>
+  {{ news.second_part | default('') | safe }}
+{% endset %}
+{% include "nodes._content" %}

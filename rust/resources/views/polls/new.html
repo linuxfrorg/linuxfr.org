@@ -1,0 +1,22 @@
+{% extends "layouts.application" %}
+
+{% block title %}Suggérer un sondage - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Suggérer un sondage</h1>
+
+  <p>
+    Des <a href="/regles_de_moderation">règles de modération</a> sont applicables aux sondages (et au reste du site).
+  </p>
+
+  {% if preview_mode is defined and preview_mode and (poll.valid is not defined or poll.valid) %}
+    {% with preview = poll %}{% include "polls._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/sondages" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {% include "polls._form" %}
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% from "shared._macros" import user_path %}
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+<h2>Options</h2>
+<form action="/compte" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <p>
+    <label for="account_user_attributes_name">Prénom et nom</label>
+    <input maxlength="40" size="40" type="text" value="{{ account.user.name | default('') }}" name="account[user_attributes][name]" id="account_user_attributes_name" />
+  </p>
+  <p>
+    <label for="account_user_attributes_homesite">Site web personnel</label>
+    <input maxlength="100" size="100" type="url" value="{{ account.user.homesite | default('') }}" name="account[user_attributes][homesite]" id="account_user_attributes_homesite" />
+  </p>
+  <p>
+    <label for="account_user_attributes_jabber_id">Adresse XMPP</label>
+    <span class="prefix">xmpp:</span>
+    <input placeholder="me@example.net" maxlength="32" size="32" type="text" value="{{ account.user.jabber_id | default('') }}" name="account[user_attributes][jabber_id]" id="account_user_attributes_jabber_id" />
+  </p>
+  <p>
+    <label for="account_user_attributes_mastodon_url">Adresse du compte Mastodon</label>
+    <input placeholder="https://mastodon.example/@me" maxlength="100" size="100" type="url" value="{{ account.user.mastodon_url | default('') }}" name="account[user_attributes][mastodon_url]" id="account_user_attributes_mastodon_url" />
+  </p>
+  <p class="help">
+    Après avoir enregistré l’adresse de votre compte Mastodon, vous pourrez utiliser le lien <code>{{ base_url }}{{ user_path(current_user) }}</code> pour
+    <a href="https://docs.joinmastodon.org/user/profile/#verification">prouver que le compte Mastodon et le compte LinuxFr.org appartiennent à la même personne.</a>
+  </p>
+  <p>
+    <label for="account_user_attributes_signature">Signature</label>
+    <input maxlength="250" size="100" type="text" value="{{ account.user.signature | default('') }}" name="account[user_attributes][signature]" id="account_user_attributes_signature" />
+  </p>
+  <input type="hidden" value="{{ account.user.id }}" name="account[user_attributes][id]" id="account_user_attributes_id" />
+  <p>
+    <input name="account[show_email]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.show_email %} checked="checked"{% endif %} name="account[show_email]" id="account_show_email" />
+    <label for="account_show_email">Afficher publiquement mon adresse de courriel</label>
+  </p>
+  <p>
+    <input name="account[hide_avatar]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.hide_avatar %} checked="checked"{% endif %} name="account[hide_avatar]" id="account_hide_avatar" />
+    <label for="account_hide_avatar">Ne pas afficher les avatars sur le site</label>
+  </p>
+  <p>
+    <input name="account[hide_signature]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.hide_signature %} checked="checked"{% endif %} name="account[hide_signature]" id="account_hide_signature" />
+    <label for="account_hide_signature">Ne pas afficher les signatures</label>
+  </p>
+  <p>
+    <input name="account[show_negative_nodes]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.show_negative_nodes %} checked="checked"{% endif %} name="account[show_negative_nodes]" id="account_show_negative_nodes" />
+    <label for="account_show_negative_nodes">Afficher les contenus avec un score négatif</label>
+  </p>
+  <p>
+    <input type="checkbox" name="account_visible_toolbar" id="account_visible_toolbar" value="1" checked="checked" />
+    <label for="account_visible_toolbar">Afficher la barre d’outils dans ce navigateur</label>
+  </p>
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>
+
+<h2>Choisir les contenus affichés sur la page d’accueil</h2>
+<form action="/compte" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <p>
+    <input name="account[news_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.news_on_home %} checked="checked"{% endif %} name="account[news_on_home]" id="account_news_on_home" />
+    <label for="account_news_on_home">Dépêches</label>
+  </p>
+  <p>
+    <input name="account[diaries_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.diaries_on_home %} checked="checked"{% endif %} name="account[diaries_on_home]" id="account_diaries_on_home" />
+    <label for="account_diaries_on_home">Journaux</label>
+  </p>
+  <p>
+    <input name="account[posts_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.posts_on_home %} checked="checked"{% endif %} name="account[posts_on_home]" id="account_posts_on_home" />
+    <label for="account_posts_on_home">Forums</label>
+  </p>
+  <p>
+    <input name="account[polls_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.polls_on_home %} checked="checked"{% endif %} name="account[polls_on_home]" id="account_polls_on_home" />
+    <label for="account_polls_on_home">Sondages</label>
+  </p>
+  <p>
+    <input name="account[bookmarks_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.bookmarks_on_home %} checked="checked"{% endif %} name="account[bookmarks_on_home]" id="account_bookmarks_on_home" />
+    <label for="account_bookmarks_on_home">Liens</label>
+  </p>
+  <p>
+    <input name="account[wiki_pages_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.wiki_pages_on_home %} checked="checked"{% endif %} name="account[wiki_pages_on_home]" id="account_wiki_pages_on_home" />
+    <label for="account_wiki_pages_on_home">Wiki</label>
+  </p>
+  <p>
+    <input name="account[trackers_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.trackers_on_home %} checked="checked"{% endif %} name="account[trackers_on_home]" id="account_trackers_on_home" />
+    <label for="account_trackers_on_home">Suivi</label>
+  </p>
+  <p>
+    <input name="account[sort_by_date_on_home]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.sort_by_date_on_home %} checked="checked"{% endif %} name="account[sort_by_date_on_home]" id="account_sort_by_date_on_home" />
+    <label for="account_sort_by_date_on_home">Trier par ordre antéchronologique</label>
+  </p>
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>
+
+<h2>Choisir vos préférences pour la tribune</h2>
+<form action="/compte" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <h3>Affichage des totoz</h3>
+  <p>
+    <input type="radio" value="inline"{% if account.totoz_style == "inline" %} checked="checked"{% endif %} name="account[totoz_style]" id="account_totoz_style_inline" />
+    <label for="account_totoz_style_inline">En ligne</label>
+  </p>
+  <p>
+    <input type="radio" value="popup"{% if account.totoz_style == "popup" %} checked="checked"{% endif %} name="account[totoz_style]" id="account_totoz_style_popup" />
+    <label for="account_totoz_style_popup">En fenêtre surgissante</label>
+  </p>
+  <p>
+    <input type="radio" value="none"{% if account.totoz_style == "none" %} checked="checked"{% endif %} name="account[totoz_style]" id="account_totoz_style_none" />
+    <label for="account_totoz_style_none">Ne pas afficher</label>
+  </p>
+  <h3>Source des totoz</h3>
+  <p>
+    <select name="account[totoz_source]" id="account_totoz_source">
+      {% for label, url_val in [("totoz.eu", "https://totoz.eu/img/"), ("totoz.eu (NSFW)", "https://nsfw.totoz.eu/img/"), ("claudex.be/sfwttz", "https://claudex.be/sfwttz/"), ("claudex.be/ttz (NSFW)", "https://claudex.be/ttz/")] %}
+        <option value="{{ url_val }}"{% if account.totoz_source == url_val %} selected="selected"{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>
+
+<h2>Choisir les contenus affichés sur la barre latérale</h2>
+<form action="/compte" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <p>
+    <input name="account[board_in_sidebar]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if account.board_in_sidebar %} checked="checked"{% endif %} name="account[board_in_sidebar]" id="account_board_in_sidebar" />
+    <label for="account_board_in_sidebar">Tribune</label>
+  </p>
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>

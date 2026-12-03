@@ -1,0 +1,20 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "journal", "journaux") }} - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des journaux de {{ user.name }}" href="/users/{{ user.slug | default(user.cached_slug | default(user.id)) }}/journaux.atom" />
+{% endblock %}
+
+{% block column %}
+  {% include "users._recent" %}
+  {% include "users._nodes" %}
+{% endblock %}
+
+{% block content %}
+<h1>{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "journal", "journaux") }}</h1>
+{% set section_feeds = [{"href": "/users/" ~ (user.slug | default(user.cached_slug | default(user.id))) ~ "/journaux.atom", "title": "Flux Atom des journaux de " ~ user.name}] %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

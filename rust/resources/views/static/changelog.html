@@ -1,0 +1,23 @@
+{% extends "layouts.application" %}
+
+{% block title %}Journal des modifications - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Journal des modifications</h1>
+
+  <div id="changelog" class="body">
+    <pre>{{ commits }}</pre>
+    <nav>
+      {% if page | default(0) | int > 0 %}
+        <span>
+          <a rel="prev" href="?page={{ (page | int) - 1 }}">Commits les plus récents</a>
+        </span>
+      {% endif %}
+      <span>
+        <a rel="next" href="?page={{ (page | default(0) | int) + 1 }}">Commits les plus anciens</a>
+      </span>
+    </nav>
+  </div>
+</main>
+{% endblock %}

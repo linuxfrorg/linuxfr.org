@@ -1,0 +1,16 @@
+{%- set ctype = item.content_type | default(item.type | default('')) | lower -%}
+{%- if ctype == 'news' -%}
+  {%- with news = item -%}{% include "news._news" %}{%- endwith -%}
+{%- elif ctype == 'diary' -%}
+  {%- with diary = item -%}{% include "diaries._diary" %}{%- endwith -%}
+{%- elif ctype == 'bookmark' -%}
+  {%- with bookmark = item -%}{% include "bookmarks._bookmark" %}{%- endwith -%}
+{%- elif ctype == 'post' -%}
+  {%- with post = item -%}{% include "posts._post" %}{%- endwith -%}
+{%- elif ctype == 'poll' -%}
+  {%- with poll = item -%}{% include "polls._poll" %}{%- endwith -%}
+{%- elif ctype == 'tracker' -%}
+  {%- with tracker = item -%}{% include "trackers._tracker" %}{%- endwith -%}
+{%- elif ctype == 'wikipage' or ctype == 'wiki_page' -%}
+  {%- with wiki_page = item -%}{% include "wiki_pages._wiki_page" %}{%- endwith -%}
+{%- endif -%}

@@ -1,0 +1,28 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import messages_on_error, button_to %}
+
+{% block title %}Modifier une page de wiki - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set wp_slug = wiki_page.slug | default(wiki_page.cached_slug | default(wiki_page.id)) -%}
+<main id="contents" role="main">
+  <h1>Modifier une page de wiki</h1>
+
+  {% if preview_mode is defined and preview_mode and (wiki_page.valid is not defined or wiki_page.valid) %}
+    {% with preview = wiki_page %}{% include "wiki_pages._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/wiki/{{ wp_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {{ messages_on_error(wiki_page) }}
+    {% include "wiki_pages._form" %}
+  </form>
+
+  {% if current_account is defined and current_account and (wiki_page.can_destroy | default(current_account.can_destroy | default(false))) %}
+    {{ button_to("Supprimer", "/wiki/" ~ wp_slug, method="delete", confirm="Confirmez‑vous vouloir supprimer cette page de wiki ?", class="delete_button") }}
+  {% endif %}
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

@@ -1,0 +1,9 @@
+{%- set obj_type = form.object_type if (form is defined and form and form.object_type is defined) else (board_object_type | default('')) -%}
+{%- set obj_id = form.object_id if (form is defined and form and form.object_id is defined) else (board_object_id | default('')) -%}
+<form class="chat" action="/board" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <input type="hidden" value="{{ obj_type }}" name="board[object_type]" id="board_object_type" />
+  <input type="hidden" value="{{ obj_id }}" name="board[object_id]" id="board_object_id" />
+  <input type="text" value="" size="{{ 20 if (box is defined and box) else 80 }}" autocomplete="off" required="required" spellcheck="true"{% if not (box is defined and box) and (obj_type == (board_free_type | default('free')) or obj_type == 0 or obj_type == '0') %} autofocus="autofocus"{% endif %} name="board[message]" id="board_message" />
+  <input type="submit" name="commit" value="Envoyer" class="submit_board" />
+</form>

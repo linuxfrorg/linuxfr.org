@@ -1,0 +1,22 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import messages_on_error %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h2>Mot de passe oublié ?</h2>
+
+  <form action="/compte/password" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {{ messages_on_error(account) }}
+    <p>
+      <label for="account_email">Adresse de courriel</label>
+      <input type="email" value="{{ account.email | default(old('account.email', '')) }}" name="account[email]" id="account_email" />
+    </p>
+    <p>
+      <input type="submit" name="commit" value="Envoyer les instructions pour réinitialiser le mot de passe" />
+    </p>
+  </form>
+
+  {% include "devise.shared._links" %}
+</main>
+{% endblock %}

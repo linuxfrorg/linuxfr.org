@@ -1,0 +1,15 @@
+{% from "shared._macros" import content_path, button_to %}
+{%- set c = node.content if (node is defined and node and node.content is defined and node.content) else (content if (content is defined and content) else (record if (record is defined and record) else none)) -%}
+{%- set path = content_path(c) if c else '' -%}
+{% if c and c.alternative_formats is defined and c.alternative_formats %}
+<div class="formats">
+  <a class="action download" title="Télécharger ce contenu au format Markdown" href="{{ path }}.md">Markdown</a>
+  <a class="action download" title="Télécharger ce contenu au format EPUB" href="{{ path }}.epub">EPUB</a>
+</div>
+{% endif %}
+{% if current_account is defined and current_account and (node.can_vote | default(current_account.can_vote | default(false))) %}
+<div class="vote">
+  Ce contenu est‑il {{ button_to("pertinent", "/nodes/" ~ node.id ~ "/vote/for", class="relevant", remote=true) }}
+  ou {{ button_to("inutile", "/nodes/" ~ node.id ~ "/vote/against", class="useless", remote=true) }} ?
+</div>
+{% endif %}

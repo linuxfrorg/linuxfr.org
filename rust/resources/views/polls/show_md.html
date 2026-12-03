@@ -1,0 +1,10 @@
+{% autoescape false %}{% with content = poll %}{% include "nodes._front_matter_md" %}{% endwith %}
+
+{% if poll.wiki_explanations is defined and poll.wiki_explanations is not none -%}
+ {{ poll.wiki_explanations }}
+{% endif -%}
+
+{% for answer in poll.answers | default([]) -%}
+* {{ answer.answer }}
+{% endfor -%}
+{% endautoescape %}

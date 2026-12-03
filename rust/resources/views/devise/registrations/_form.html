@@ -1,0 +1,32 @@
+{% from "shared._macros" import messages_on_error %}
+<form action="/compte" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {{ messages_on_error(account) }}
+  <p>
+    <label for="account_email">Adresse de courriel</label>
+    <input type="email" value="{{ account.email | default(old('account.email', '')) }}" name="account[email]" id="account_email" />
+  </p>
+  <p>
+    <label for="account_password">Nouveau mot de passe</label>
+    <input type="password" name="account[password]" id="account_password" />
+    <span class="help">
+      Laissez ce champ vide si vous ne souhaitez pas changer de mot de passe
+    </span>
+  </p>
+  <p>
+    <label for="account_password_confirmation">Confirmation du mot de passe</label>
+    <input type="password" name="account[password_confirmation]" id="account_password_confirmation" />
+  </p>
+  <p>
+    <label for="account_current_password">Mot de passe actuel</label>
+    <input type="password" name="account[current_password]" id="account_current_password" />
+    <span class="help">
+      Votre mot de passe actuel est nécessaire pour valider ce changement
+    </span>
+  </p>
+  <p>
+    <label class="factice">Confirmez‑vous ces modifications ?</label>
+    <input type="submit" name="commit" value="Enregistrer" />
+  </p>
+</form>

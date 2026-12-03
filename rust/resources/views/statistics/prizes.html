@@ -1,0 +1,139 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import content_path, user_path %}
+
+{% block title %}Statistiques d’aide au choix des personnes primables — {{ stats.month_label | default('') }} - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques d’aide au choix des personnes primables —&nbsp;{{ stats.month_label | default('') }}</h1>
+
+  <div class="nav">
+    <span>
+      <a href="?month={{ stats.prev_month }}">Mois précédent</a>
+    </span>
+    <span>
+      <a href="?month={{ stats.next_month }}">Mois suivant</a>
+    </span>
+  </div>
+
+  <div class="body">
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <h2>Dépêches</h2>
+
+    <div>
+      <h3>Mieux notées</h3>
+      <ol>
+        {% for item, score in stats.best_score_news | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Par total des notes des commentaires</h3>
+      <ol>
+        {% for item, score in stats.sum_comments_score_news | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Par longueur</h3>
+      <ol>
+        {% for item, score in stats.longest_news | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <h2>Journaux</h2>
+
+    <div>
+      <h3>Mieux notés</h3>
+      <ol>
+        {% for item, score in stats.best_score_diary | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Par total des notes des commentaires</h3>
+      <ol>
+        {% for item, score in stats.sum_comments_score_diary | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <h2>Forums</h2>
+
+    <div>
+      <h3>Mieux notés</h3>
+      <ol>
+        {% for item, score in stats.best_score_post | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Par total des notes des commentaires</h3>
+      <ol>
+        {% for item, score in stats.sum_comments_score_post | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ content_path(item) }}">{{ item.title }}</a>&nbsp;&middot; <a href="{{ user_path(item.user) }}">{{ item.user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <h2>Les plus prolifiques</h2>
+
+    <div>
+      <h3>Dépêches</h3>
+      <ol>
+        {% for user, score in stats.top_authors_news | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Journaux</h3>
+      <ol>
+        {% for user, score in stats.top_authors_diary | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Entrées du suivi</h3>
+      <ol>
+        {% for user, score in stats.top_authors_tracker | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Commentaires du suivi</h3>
+      <ol>
+        {% for user, score in stats.top_commenters_tracker | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div>
+      <h3>Réponses dans les forums</h3>
+      <ol>
+        {% for user, score in stats.top_commenters_post | default([]) %}
+          <li><span class="score">{{ score | int }}</span><a href="{{ user_path(user) }}">{{ user.name }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</main>
+{% endblock %}

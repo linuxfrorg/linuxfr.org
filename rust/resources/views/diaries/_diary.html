@@ -1,0 +1,17 @@
+{% from "shared._macros" import avatar_img, content_path %}
+{% set record = diary %}
+{% set owner_slug = diary.owner.slug | default(diary.owner.cached_slug | default(diary.owner.id)) %}
+{% set diary_slug = diary.slug | default(diary.cached_slug | default(diary.id)) %}
+{% set article_title %}<a class="topic" href="/journaux">Journal</a> <a href="/users/{{ owner_slug }}/journaux/{{ diary_slug }}">{{ diary.title }}</a>{% endset %}
+{% set article_image %}{{ avatar_img(diary.owner, current_account | default(none)) }}{% endset %}
+{% if current_account is defined and current_account and (diary.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/users/{{ owner_slug }}/journaux/{{ diary_slug }}/modifier">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% if diary.converted_news is defined and diary.converted_news %}
+  {% set article_notice %}Ce journal a été promu en dépêche&nbsp;: <a href="{{ content_path(diary.converted_news) }}">{{ diary.converted_news.title }}</a>.{% endset %}
+{% else %}
+  {% set article_notice = "" %}
+{% endif %}
+{% include "nodes._content" %}

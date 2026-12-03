@@ -1,0 +1,40 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Bannière de la page d’accueil - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Bannière de la page d’accueil</h1>
+
+<p>
+  On affiche sur la page d’accueil une bannière choisie aléatoirement parmi les bannières suivantes&nbsp;:
+</p>
+
+{% if banners | length == 0 %}
+  <p>Aucune bannière</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Titre</th>
+      <th>Bannière</th>
+      <th>Active</th>
+      <th>Actions</th>
+    </tr>
+    {% for banner in banners %}
+      <tr>
+        <td>{{ banner.title }}</td>
+        <td>{{ banner.content | safe }}</td>
+        <td>{{ "Oui" if banner.active else "Non" }}</td>
+        <td>
+          <a href="/admin/bannieres/{{ banner.id }}/edit">Modifier</a>
+          {{ button_to("Supprimer", "/admin/bannieres/" ~ banner.id, method="delete", confirm="Supprimer la bannière ?", class="delete_button") }}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+
+<p>
+  <a href="/admin/bannieres/new">Ajouter une bannière</a>
+</p>
+{% endblock %}

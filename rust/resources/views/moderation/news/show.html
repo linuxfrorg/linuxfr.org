@@ -1,0 +1,119 @@
+{% extends "layouts.chat_n_edit" %}
+{% from "shared._macros" import news_posted_by, button_to %}
+
+{% block title %}{{ news.title }} - LinuxFr.org{% endblock %}
+
+{% block metadata %}
+  {% with is_moderation = true %}
+    {% include "redaction.news._metadata" %}
+  {% endwith %}
+{% endblock %}
+
+{% block toolpanel %}
+  {% with is_moderation = true, enable_reassign = true %}
+    {% include "redaction.news._toolpanel" %}
+  {% endwith %}
+{% endblock %}
+
+{% block toolbar %}
+  {% include "redaction.news._toolbar" %}
+{% endblock %}
+
+{% block content %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+{%- set sec_slug = news.section.slug | default(news.section.cached_slug | default(news.section.id)) -%}
+{% with show_backlink = true %}
+  {% include "redaction.news._topbar" %}
+{% endwith %}
+
+{% if news.paragraphs is defined and news.paragraphs | length > 0 %}
+  {% set record = news %}
+  {% set article_title %}{% include "redaction.news._short" %}{% endset %}
+  {% set article_meta %}{{ news_posted_by(news, current_account | default(none), current_user | default(none)) }}{% endset %}
+  {% set article_image %}<a href="/sections/{{ sec_slug }}"><img src="{{ news.section.image }}" alt="{{ news.section.title }}" /></a>{% endset %}
+  {% set article_body %}
+    <div id="first_part">
+      {% for paragraph in (news.paragraphs_in_first_part if news.paragraphs_in_first_part is defined else (news.paragraphs | selectattr('part', 'equalto', 'first'))) %}
+        {% include "redaction.paragraphs._paragraph" %}
+      {% endfor %}
+    </div>
+    <ul id="links">
+      {% for link in news.links | default([]) %}
+        {% include "redaction.links._link" %}
+      {% endfor %}
+    </ul>
+    <p class="new_link" data-url="/redaction/news/{{ news_slug }}/links/new">
+      <button class="add_link">Ajouter un lien</button>
+    </p>
+    <div class="second_part_toc">
+      {{ news.second_part_toc | default('') | safe }}
+    </div>
+    <div id="second_part">
+      {% for paragraph in (news.paragraphs_in_second_part if news.paragraphs_in_second_part is defined else (news.paragraphs | selectattr('part', 'equalto', 'second'))) %}
+        {% include "redaction.paragraphs._paragraph" %}
+      {% endfor %}
+    </div>
+    <div class="new_paragraph">
+      {{ button_to("Ajouter un paragraphe", "/redaction/news/" ~ news_slug ~ "/paragraphs", remote=true, class="add_para") }}
+    </div>
+  {% endset %}
+  {% include "nodes._content" %}
+  <a class="reorganize" href="/redaction/news/{{ news_slug }}/reorganize">Réorganiser</a>
+  {% if news.urgent is defined and news.urgent %}
+    {{ button_to("Enlever l’urgence", "/redaction/news/" ~ news_slug ~ "/cancel_urgent", class="urgent_news") }}
+  {% else %}
+    {{ button_to("Marquer comme urgent", "/redaction/news/" ~ news_slug ~ "/urgent", class="urgent_news", confirm="Cette dépêche est‑elle urgente et doit‑elle être publiée au plus tôt ?") }}
+  {% endif %}
+{% else %}
+  <h2>Dépêche importée !</h2>
+  <form action="/moderation/news/{{ news_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    <p>
+      <label for="news_title">Titre de la dépêche</label>
+      <input autocomplete="off" required="required" spellcheck="true" type="text" value="{{ news.title | default('') }}" name="news[title]" id="news_title" />
+    </p>
+    <p>
+      <label for="news_section_id">Section de la dépêche</label>
+      <select name="news[section_id]" id="news_section_id">
+        {% for sec in (sections_published | default(sections | default([]))) %}
+          <option value="{{ sec.id }}"{% if news.section_id is defined and news.section_id == sec.id %} selected="selected"{% endif %}>{{ sec.title }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="news_body">Contenu de la dépêche (<strong>HTML, pas de syntaxe wiki</strong>)</label>
+      <textarea required="required" spellcheck="true" class="markItUp" name="news[body]" id="news_body">{{ news.body | default('') }}</textarea>
+    </p>
+    <div id="form_links">
+      <fieldset>
+        <label id="label-link-name">Nom du lien</label>
+        <label id="label-link-url">Adresse</label>
+        <label id="label-link-lang">langue</label>
+        <label id="label-link-actions">actions</label>
+      </fieldset>
+      {% for l in news.links | default([]) %}
+        <fieldset class="link">
+          <input type="text" value="{{ l.title | default('') }}" name="news[links_attributes][{{ loop.index0 }}][title]" id="news_links_attributes_{{ loop.index0 }}_title" />
+          <input type="url" value="{{ l.url | default('') }}" name="news[links_attributes][{{ loop.index0 }}][url]" id="news_links_attributes_{{ loop.index0 }}_url" />
+          <select name="news[links_attributes][{{ loop.index0 }}][lang]" id="news_links_attributes_{{ loop.index0 }}_lang">
+            {% for lang_name, lang_code in langs | default([]) %}
+              <option value="{{ lang_code }}"{% if l.lang is defined and l.lang == lang_code %} selected="selected"{% endif %}>{{ lang_name }}</option>
+            {% endfor %}
+          </select>
+        </fieldset>
+        {% if l.id is defined and l.id %}
+          <input type="hidden" value="{{ l.id }}" name="news[links_attributes][{{ loop.index0 }}][id]" id="news_links_attributes_{{ loop.index0 }}_id" />
+        {% endif %}
+      {% endfor %}
+    </div>
+    <p>
+      <label for="news_second_part">Seconde partie</label>
+      <textarea spellcheck="true" class="markItUp" name="news[second_part]" id="news_second_part">{{ news.second_part | default('') }}</textarea>
+    </p>
+    <p>
+      <input type="submit" name="commit" value="Enregistrer" />
+    </p>
+  </form>
+{% endif %}
+{% endblock %}

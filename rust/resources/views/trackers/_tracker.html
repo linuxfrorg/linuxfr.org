@@ -1,0 +1,18 @@
+{% from "shared._macros" import posted_by %}
+{% set record = tracker %}
+{% set trk_slug = tracker.slug | default(tracker.cached_slug | default(tracker.id)) %}
+{% set article_title %}<a class="topic" href="/suivi?tracker%5Bcategory_id%5D={{ tracker.category_id }}">Suivi — {{ tracker.category_title }}</a> <a href="/suivi/{{ trk_slug }}">{{ tracker.title }}</a>{% endset %}
+{% set article_meta %}
+  <span class="tracker_id">#{{ tracker.id }}</span>
+  {{ posted_by(tracker, current_account | default(none), current_user | default(none)) }}
+  État de l’entrée&nbsp;: {{ tracker.state_name }}.
+  {% if tracker.assigned_to_user_id is defined and tracker.assigned_to_user_id %}
+    Assigné à {{ tracker.assigned_to }}.
+  {% endif %}
+{% endset %}
+{% if current_account is defined and current_account and (tracker.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/suivi/{{ trk_slug }}/modifier">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% include "nodes._content" %}

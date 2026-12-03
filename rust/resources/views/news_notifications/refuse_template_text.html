@@ -1,0 +1,27 @@
+{% autoescape false %}Bonjour,
+
+ceci est un message automatique.
+
+Nous vous remercions pour votre proposition de dépêche, et vous
+encourageons à en proposer d’autres. Cependant, votre proposition ne
+peut être publiée en l’état.
+
+{{ response.content }}
+
+{{ message -}}
+
+Pour rappel, le contenu de la dépêche est copié ci‑dessous :
+
+{{ news.wiki_body | default('') }}
+
+{% for link in news.links | default([]) -%}
+* {{ link.title }} - {{ link.url }}
+{% endfor -%}
+
+{{ news.wiki_second_part | default('') }}
+
+Cordialement,
+
+-- 
+L’équipe de modération.
+{% endautoescape %}

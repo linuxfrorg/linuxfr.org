@@ -1,0 +1,11 @@
+{% extends "layouts.application" %}
+
+{% block content %}
+<h2>Étiquettes (tags) publiques par nombre croissant d’occurrences</h2>
+
+{% for tag in tags %}
+  <div class="tag">
+    <a href="/tags/{{ tag.name }}/public">{{ tag.name }} ({{ tag.taggings_count }})</a>
+  </div>
+{% endfor %}
+{% endblock %}

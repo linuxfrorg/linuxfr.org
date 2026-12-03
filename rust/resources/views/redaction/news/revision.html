@@ -1,0 +1,53 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ news.title }} - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+{%- set news_ns = "redaction" if (news.draft is defined and news.draft) else "moderation" -%}
+<main id="contents" role="main">
+  <nav>
+    <ul>
+      {% if version.higher_item is defined and version.higher_item %}
+        <li><a href="/redaction/news/{{ news_slug }}/revisions/{{ version.higher_item.version }}">Précédente révision</a></li>
+      {% endif %}
+      {% if version.lower_item is defined and version.lower_item %}
+        <li><a href="/redaction/news/{{ news_slug }}/revisions/{{ version.lower_item.version }}">Révision suivante</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <a href="/{{ news_ns }}/news/{{ news_slug }}"><h1>{{ news.title }}</h1></a>
+
+  <h2>
+    {{ version.author_name }}&nbsp;: {{ version.message }} ({{ version.created_at | date(format='%d %B %Y à %H:%M') }})
+  </h2>
+  {% if previous is defined and previous and version.title != previous.title %}
+    <h3>Titre</h3>
+    <pre>{{ diff_title | default(version.title) | safe }}</pre>
+  {% endif %}
+  {% if previous is defined and previous and version.body != previous.body %}
+    <h3>Première partie</h3>
+    <pre>{{ diff_body | default(version.body) | safe }}</pre>
+  {% endif %}
+  {% if previous is defined and previous and version.links != previous.links %}
+    <h3>Liens</h3>
+    <pre>{{ diff_links | default(version.links) | safe }}</pre>
+  {% endif %}
+  {% if previous is defined and previous and version.second_part != previous.second_part %}
+    <h3>Seconde partie</h3>
+    <pre>{{ diff_second_part | default(version.second_part) | safe }}</pre>
+  {% endif %}
+
+  <nav>
+    <ul>
+      {% if version.higher_item is defined and version.higher_item %}
+        <li><a href="/redaction/news/{{ news_slug }}/revisions/{{ version.higher_item.version }}">Précédente révision</a></li>
+      {% endif %}
+      {% if version.lower_item is defined and version.lower_item %}
+        <li><a href="/redaction/news/{{ news_slug }}/revisions/{{ version.lower_item.version }}">Révision suivante</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</main>
+{% endblock %}

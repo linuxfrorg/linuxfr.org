@@ -1,0 +1,21 @@
+{% if pagination is defined and pagination and pagination.total_pages | default(1) > 1 %}
+<nav class="pagination" role="navigation" aria-label="pager">
+  {% if pagination.current_page > 1 %}
+  <span class="first"><a href="{{ pagination.first_url }}">‹&nbsp;Premier</a></span>
+  <span class="prev"><a rel="prev" href="{{ pagination.prev_url }}">‹&nbsp;Précédent</a></span>
+  {% endif %}
+  {% for page in pagination.pages %}
+    {% if page.is_gap is defined and page.is_gap %}
+  <span class="page gap">…</span>
+    {% elif page.current is defined and page.current %}
+  <span class="page current">{{ page.number }}</span>
+    {% else %}
+  <span class="page"><a{% if page.rel is defined and page.rel %} rel="{{ page.rel }}"{% endif %} href="{{ page.url }}">{{ page.number }}</a></span>
+    {% endif %}
+  {% endfor %}
+  {% if pagination.current_page < pagination.total_pages %}
+  <span class="next"><a rel="next" href="{{ pagination.next_url }}">Suivant&nbsp;›</a></span>
+  <span class="last"><a href="{{ pagination.last_url }}">Dernier&nbsp;›</a></span>
+  {% endif %}
+</nav>
+{% endif %}

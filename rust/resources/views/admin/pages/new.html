@@ -1,0 +1,11 @@
+{% extends "layouts.application" %}
+
+{% block title %}Nouvelle page - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Nouvelle page</h1>
+<form action="/admin/pages" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "admin.pages._form" %}
+</form>
+{% endblock %}

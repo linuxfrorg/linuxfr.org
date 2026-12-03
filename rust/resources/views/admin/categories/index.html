@@ -1,0 +1,30 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les catégories - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les catégories</h1>
+
+<p><a href="/admin/categories/new">Créer une catégorie</a></p>
+
+{% if categories | length == 0 %}
+  <p>Aucune catégorie</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Actions</th>
+    </tr>
+    {% for category in categories %}
+      <tr>
+        <th>{{ category.title }}</th>
+        <th>
+          <a href="/admin/categories/{{ category.id }}/edit">Modifier</a>
+          {{ button_to("Supprimer", "/admin/categories/" ~ category.id, method="delete", confirm="Supprimer la catégorie ?", class="delete_button") }}
+        </th>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

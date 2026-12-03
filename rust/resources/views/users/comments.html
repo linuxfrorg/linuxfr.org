@@ -1,0 +1,37 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}{{ user.name }} a écrit {{ pluralize(comments_total_count | default(comments | length), "commentaire") }} - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des commentaires de {{ user.name }}" href="/users/{{ user.slug | default(user.cached_slug | default(user.id)) }}/comments.atom" />
+{% endblock %}
+
+{% block column %}
+  {% include "users._recent" %}
+  {% include "users._nodes" %}
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>{{ user.name }} a écrit {{ pluralize(comments_total_count | default(comments | length), "commentaire") }}</h1>
+  <style type="text/css">
+    .toolbox .pagination { display: block }
+  </style>
+  <nav class="toolbox">
+    {% include "shared._pagination" %}
+  </nav>
+  <div id="comments">
+    <ul class="threads">
+      {% for comment in comments %}
+        <li class="comment" id="comment-{{ comment.id }}">
+          {% include "comments._comment" %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <nav class="toolbox">
+    {% include "shared._pagination" %}
+  </nav>
+</main>
+{% endblock %}

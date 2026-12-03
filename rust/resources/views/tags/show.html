@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Tous les contenus que j’ai étiquetés avec « {{ tag.name }} » - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% with on_public = false %}{% include "tags._near" %}{% endwith %}
+  {% include "tags._box" %}
+{% endblock %}
+
+{% block content %}
+{% include "tags._hide" %}
+
+<h1>Tous les contenus que j’ai étiquetés avec «&nbsp;{{ tag.name }}&nbsp;»</h1>
+{% set new_content_link %}<a href="/tags/{{ tag.name }}/public">Afficher tous les contenus étiquetés avec «&nbsp;{{ tag.name }}&nbsp;»</a>{% endset %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

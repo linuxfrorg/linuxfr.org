@@ -1,0 +1,17 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(comment) }}
+
+<p>
+  <label for="comment_title">Sujet du commentaire</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ comment.title | default(old('comment.title', '')) }}" name="comment[title]" id="comment_title" />
+</p>
+<p>
+  <label for="comment_wiki_body">Commentaire complet</label>
+  <textarea required="required" spellcheck="true" class="markItUp" placeholder="Vous pouvez écrire votre commentaire ici.&#10;&#10;Merci de rester poli et courtois, on compte sur vous !" name="comment[wiki_body]" id="comment_wiki_body">{{ comment.wiki_body | default(old('comment.wiki_body', '')) }}</textarea>
+</p>
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="comment_preview" />
+  {% if preview_mode is defined and preview_mode and (comment.valid is not defined or comment.valid) %}
+    <input type="submit" name="commit" value="Poster le commentaire" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

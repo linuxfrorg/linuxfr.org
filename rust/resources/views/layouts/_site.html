@@ -1,0 +1,27 @@
+{%- set ctrl = controller_name | default('') -%}
+{%- set act = action_name | default('') -%}
+{%- set cpath = current_path | default('') -%}
+<nav id="site">
+  <div class="go_to_content">
+    <a href="#contents">Aller au contenu</a>
+    <a href="#sidebar">Aller au menu</a>
+  </div>
+  <ul>
+    {% if home is defined and home %}
+      <li><a title="Page d’accueil du site" href="/">Accueil</a></li>
+    {% endif %}
+    <li{% if ctrl == 'news' or ctrl == 'sections' %} class="active"{% endif %}><a title="Actualités, événements et autres nouveautés" href="/news">Dépêches</a></li>
+    <li{% if ctrl == 'diaries' or (ctrl == 'users' and act == 'show') %} class="active"{% endif %}><a title="Journaux personnels de nos visiteurs" href="/journaux">Journaux</a></li>
+    <li{% if ctrl == 'bookmarks' or (ctrl == 'users' and act == 'show') %} class="active"{% endif %}><a title="Liens remarquables" href="/liens">Liens</a></li>
+    <li{% if ctrl == 'forums' or ctrl == 'posts' %} class="active"{% endif %}><a title="Questions‑réponses, petites annonces" href="/forums">Forums</a></li>
+    <li{% if cpath == '/redaction' or (ctrl == 'redaction' and act == 'index') %} class="active"{% endif %}><a title="Participez à la rédaction des dépêches" href="/redaction">Rédaction</a></li>
+    <li><a title="Podcast/baladodiffusion Projets Libres" id="podcast" href="https://www.projets-libres.org/">🎙️&nbsp;Projets&nbsp;Libres</a></li>
+  </ul>
+  <form action="/recherche" accept-charset="UTF-8" method="get">
+    <div class="searchbox" role="search">
+      <label for="query" id="label_query">Recherche&nbsp;:</label>
+      <input id="query" name="q" type="search" placeholder="Rechercher" />
+      <input type="submit" value="🔎" id="search_submit" title="Lancer la recherche sur le site" />
+    </div>
+  </form>
+</nav>

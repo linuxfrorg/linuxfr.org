@@ -1,0 +1,8 @@
+<div id="board_box" class="box">
+  <h1>
+    <a href="/board">Tribune</a>
+  </h1>
+  {% with boards = box_boards | default(boards | default([])), box = true %}
+    {% include "boards._boards" %}
+  {% endwith %}
+</div>

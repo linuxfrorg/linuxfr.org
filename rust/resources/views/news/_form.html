@@ -1,0 +1,91 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(news) }}
+
+{% if not (current_account is defined and current_account) %}
+<p>
+  <label for="news_author_name">Votre nom</label>
+  <input autocomplete="on" required="required" maxlength="32" size="32" type="text" value="{{ news.author_name | default(old('news.author_name', '')) }}" name="news[author_name]" id="news_author_name" />
+</p>
+<p>
+  <label for="news_author_email">Votre adresse de courriel</label>
+  <input autocomplete="on" required="required" maxlength="64" size="64" type="email" value="{{ news.author_email | default(old('news.author_email', '')) }}" name="news[author_email]" id="news_author_email" />
+</p>
+{% if news.new_record is not defined or news.new_record %}
+<p class="pot_de_miel">
+  <label for="news_pot_de_miel">Ne pas remplir ce champ</label>
+  <input type="text" value="{{ news.pot_de_miel | default('') }}" name="news[pot_de_miel]" id="news_pot_de_miel" />
+</p>
+{% endif %}
+{% endif %}
+<p>
+  <label for="news_title">Titre de la dépêche</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ news.title | default(old('news.title', '')) }}" name="news[title]" id="news_title" />
+</p>
+<p>
+  <label for="news_section_id">Section de la dépêche</label>
+  <select required="required" name="news[section_id]" id="news_section_id">
+    <option value=""></option>
+    {% for sec in (sections_published | default(sections | default([]))) %}
+      <option value="{{ sec.id }}"{% if news.section_id is defined and news.section_id == sec.id %} selected="selected"{% endif %}>{{ sec.title }}</option>
+    {% endfor %}
+  </select>
+</p>
+<p>
+  <label for="news_wiki_body">Contenu de la dépêche</label>
+  <textarea required="required" spellcheck="true" class="markItUp" name="news[wiki_body]" id="news_wiki_body">{{ news.wiki_body | default(old('news.wiki_body', '')) }}</textarea>
+</p>
+<div id="form_links">
+  <fieldset>
+    <label id="label-link-name">Nom du lien</label>
+    <label id="label-link-url">Adresse</label>
+    <label id="label-link-lang">langue</label>
+    <label id="label-link-actions">actions</label>
+  </fieldset>
+  {%- set form_links = news.links if (news.links is defined and news.links) else [{}, {}, {}, {}, {}, {}] -%}
+  {% for l in form_links %}
+  <fieldset class="link">
+    <input type="text" value="{{ l.title | default('') }}" name="news[links_attributes][{{ loop.index0 }}][title]" id="news_links_attributes_{{ loop.index0 }}_title" />
+    <input type="url" value="{{ l.url | default('') }}" name="news[links_attributes][{{ loop.index0 }}][url]" id="news_links_attributes_{{ loop.index0 }}_url" />
+    <select name="news[links_attributes][{{ loop.index0 }}][lang]" id="news_links_attributes_{{ loop.index0 }}_lang">
+      {% for lang_name, lang_code in langs | default([]) %}
+        <option value="{{ lang_code }}"{% if l.lang is defined and l.lang == lang_code %} selected="selected"{% endif %}>{{ lang_name }}</option>
+      {% endfor %}
+    </select>
+  </fieldset>
+  {% if l.id is defined and l.id %}
+    <input type="hidden" value="{{ l.id }}" name="news[links_attributes][{{ loop.index0 }}][id]" id="news_links_attributes_{{ loop.index0 }}_id" />
+  {% endif %}
+  {% endfor %}
+</div>
+<p>
+  <label for="news_wiki_second_part">Seconde partie</label>
+  <textarea spellcheck="true" class="markItUp" name="news[wiki_second_part]" id="news_wiki_second_part">{{ news.wiki_second_part | default(old('news.wiki_second_part', '')) }}</textarea>
+</p>
+<p>
+  <label for="tags">Tags</label>
+  <input type="text" name="tags" id="tags" value="{{ tags_param | default(old('tags', '')) }}" class="autocomplete" data-url="/tags/autocomplete" size="100" />
+</p>
+<p>
+  Votre dépêche peut être publiée au plus tôt (événement à court terme, envie ou besoin de mise en ligne rapide) ou différée pour régulation du flot de dépêches (meilleure visibilité pour une dépêche longue, moins de dispersion d’attention)&nbsp;:
+</p>
+<p>
+  <input name="news[urgent]" type="hidden" value="0" />
+  <input type="checkbox" value="1"{% if news.urgent is defined and news.urgent %} checked="checked"{% endif %} name="news[urgent]" id="news_urgent" />
+  <label for="news_urgent">Cette dépêche est urgente, merci de la publier au plus tôt.</label>
+</p>
+<p>
+  <label for="news_message">Si vous le souhaitez, vous pouvez laisser un message à l’équipe de modération</label>
+  <br />
+  <textarea spellcheck="true" rows="2" name="news[message]" id="news_message">{{ news.message | default(old('news.message', '')) }}</textarea>
+</p>
+<p>
+  <input name="news[cc_licensed]" type="hidden" value="0" />
+  <input type="checkbox" value="1"{% if news.cc_licensed is defined and news.cc_licensed %} checked="checked"{% endif %} name="news[cc_licensed]" id="news_cc_licensed" />
+  <label for="news_cc_licensed">Je place ce document sous licence Creative&nbsp;Commons Paternité - Partage des conditions initiales à l’identique, version&nbsp;4.0 (<a href="http://creativecommons.org/licenses/by-sa/4.0/deed.fr">licence CC&nbsp;By-SA&nbsp;4.0</a>). Ceci est conseillé afin de permettre l’édition coopérative de la dépêche si elle doit être complétée.</label>
+</p>
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="news_preview" />
+  {% if preview_mode is defined and preview_mode and (news.valid is not defined or news.valid) %}
+    <input type="submit" name="commit" value="Soumettre cette dépêche" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

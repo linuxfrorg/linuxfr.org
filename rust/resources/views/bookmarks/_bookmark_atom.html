@@ -1,0 +1,27 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set owner_slug = bookmark.owner.slug | default(bookmark.owner.cached_slug | default(bookmark.owner.id)) -%}
+{%- set bm_slug = bookmark.slug | default(bookmark.cached_slug | default(bookmark.id)) -%}
+{%- set url = base_url ~ '/users/' ~ owner_slug ~ '/liens/' ~ bm_slug -%}
+{%- set bm_node = bookmark.node if (bookmark.node is defined and bookmark.node) else bookmark -%}
+{%- set entry_html -%}
+<a href="{{ bookmark.link }}">{{ bookmark.link }}</a>    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ bm_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:Bookmark/{{ bookmark.id }}</id>
+    <published>{{ bookmark.created_at | default('') }}</published>
+    <updated>{{ bookmark.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ bookmark.title }}</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ bookmark.owner.name }}</name>
+    </author>
+    {% for tag in bm_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ bm_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

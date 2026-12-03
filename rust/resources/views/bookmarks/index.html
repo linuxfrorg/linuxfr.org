@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les liens - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des liens" href="/liens.atom" />
+{% endblock %}
+
+{% block content %}
+<h1>Les liens</h1>
+{% set section_feeds = [{"href": "/liens.atom", "title": "Flux Atom des liens"}] %}
+{% if current_account is defined and current_account %}
+  {% set new_content_link %}<a href="/liens/nouveau">Partager un lien</a>{% endset %}
+{% endif %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

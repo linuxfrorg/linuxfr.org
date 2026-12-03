@@ -1,0 +1,10 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(category) }}
+
+<p>
+  <label for="category_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="32" size="32" type="text" value="{{ category.title | default(old('category.title', '')) }}" name="category[title]" id="category_title" />
+</p>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

@@ -1,0 +1,143 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to, user_path %}
+
+{% block title %}Les derniers comptes créés - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les derniers comptes créés</h1>
+
+<form action="/admin/comptes" accept-charset="UTF-8" method="get">
+  <input type="text" name="login" value="{{ login | default('') }}" placeholder="Filtrer par pseudo" />
+  <input type="date" name="date" value="{{ date | default('') }}" placeholder="Filtrer par date (YYYY-MM-DD)" />
+  <input type="text" name="ip" value="{{ ip | default('') }}" placeholder="Filtrer par adresse IP" />
+  <input type="text" name="email" value="{{ email | default('') }}" placeholder="Filtrer par courriel" />
+  <input type="checkbox" name="inactive" id="inactive" value="inactive"{% if inactive is defined and inactive == "inactive" %} checked="checked"{% endif %} />
+  <label for="inactive">Inactifs</label>
+  <input type="submit" value="Filtrer" />
+</form>
+
+<table border="1">
+  <tr>
+    <th>Pseudo / Adresses</th>
+    <th>Karma</th>
+    <th>Adresse IP courante / précédente</th>
+    <th>Commentaires / contenus / étiquettes</th>
+    <th>Date de création</th>
+    <th>Dernière visite</th>
+    <th>Actions</th>
+    <th>Changer de rôle</th>
+  </tr>
+  {% for account in accounts %}
+    <tr>
+      <td>
+        <a href="{{ user_path(account.user) }}">{{ account.login }}</a>
+        {% if account.inactive %}
+          <img src="/images/icones/x_red.svg" alt="Inactif" title="Inactif" width="15px" />
+        {% else %}
+          <img src="/images/icones/check.svg" alt="Actif" title="Actif" width="16px" />
+        {% endif %}
+        {% if account.plonked %}
+          📢 <img src="/images/icones/denied.png" alt="interdiction de tribune" title="interdiction de tribune" width="16px" />
+        {% endif %}
+        {% if account.blocked %}
+          🖍️  <img src="/images/icones/denied.png" alt="interdiction de commentaire" title="interdiction de commentaire" width="16px" />
+        {% endif %}
+        <br />
+        {{ account.email }}
+        {% if account.user.homesite is defined and account.user.homesite %}
+          <br />
+          {{ account.user.homesite }}
+        {% endif %}
+        {% if account.user.jabber_id is defined and account.user.jabber_id %}
+          <br />
+          {{ account.user.jabber_id }}
+        {% endif %}
+        {% if account.user.mastodon_url is defined and account.user.mastodon_url %}
+          <br />
+          {{ account.user.mastodon_url }}
+        {% endif %}
+      </td>
+      <td>{{ account.karma }}</td>
+      <td>
+        {% if account.current_sign_in_ip != account.last_sign_in_ip %}
+          {{ account.current_sign_in_ip }}&nbsp;/ {{ account.last_sign_in_ip }}
+        {% else %}
+          {{ account.current_sign_in_ip }}
+        {% endif %}
+      </td>
+      <td>
+        {% if account.user.comments_count | default(0) > 0 %}
+          <img src="/images/icones/comment.png" alt="Commentaires" title="Commentaires" width="16px" />
+          {{ account.user.published_comments_count }}
+          <img src="/images/icones/check_alt.png" alt="visibles" title="visibles" width="16px" />
+          {% if (account.user.comments_count - account.user.published_comments_count) > 0 %}
+            {{ account.user.comments_count - account.user.published_comments_count }}
+            <img src="/images/icones/denied.png" alt="masqués" title="masqués" width="16px" />
+          {% endif %}
+          <br />
+        {% endif %}
+        {% if account.user.nodes_count | default(0) > 0 %}
+          <img src="/images/icones/pen.png" alt="Contenus" title="Contenus" width="16px" />
+          {{ account.user.visible_nodes_count }}
+          <img src="/images/icones/check_alt.png" alt="visibles" title="visibles" width="16px" />
+          {% if (account.user.nodes_count - account.user.visible_nodes_count) > 0 %}
+            {{ account.user.nodes_count - account.user.visible_nodes_count }}
+            <img src="/images/icones/denied.png" alt="masqués ou non modérés" title="masqués ou non modérés" width="16px" />
+          {% endif %}
+          <br />
+        {% endif %}
+        {% if account.user.tags_count | default(0) > 0 %}
+          <img src="/images/icones/tag.png" alt="Étiquettes" title="Étiquettes" width="16px" />
+          {{ account.user.visible_tags_count }}
+          <img src="/images/icones/check_alt.png" alt="visibles" title="visibles" width="16px" />
+          {% if (account.user.tags_count - account.user.visible_tags_count) > 0 %}
+            {{ account.user.tags_count - account.user.visible_tags_count }}
+            <img src="/images/icones/denied.png" alt="masqués" title="masqués" width="16px" />
+          {% endif %}
+          <br />
+        {% endif %}
+        {% if account.user.news_versions_count | default(0) > 0 %}
+          <span title="Versions de dépêches">
+            📝 {{ account.user.news_versions_count }}
+          </span>
+          <br />
+        {% endif %}
+        {% if account.user.wiki_versions_count | default(0) > 0 %}
+          <span title="Versions de wiki">
+            🔀 {{ account.user.wiki_versions_count }}
+          </span>
+        {% endif %}
+      </td>
+      <td>{{ account.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+      <td>{{ account.display_last_seen_on }}</td>
+      <td>
+        {% if account.inactive and account.user_id != 1 %}
+          {{ button_to("Activer", "/admin/comptes/" ~ account.id, method="put", class="ok_button") }}
+        {% elif not account.inactive %}
+          {{ button_to("Réinit. mot de passe", "/admin/comptes/" ~ account.id ~ "/password", class="reset_password") }}
+          {{ button_to("Suspendre", "/admin/comptes/" ~ account.id, method="put", class="delete_button") }}
+        {% endif %}
+      </td>
+      <td>
+        {% if account.editor %}
+          {{ button_to("Simple visiteur", "/admin/comptes/" ~ account.id ~ "/editor", method="delete", class="change_role") }}
+        {% endif %}
+        {% if account.maintainer %}
+          {{ button_to("Simple visiteur", "/admin/comptes/" ~ account.id ~ "/maintainer", method="delete", class="change_role") }}
+        {% elif account.moderator %}
+          {{ button_to("Simple visiteur", "/admin/comptes/" ~ account.id ~ "/moderator", method="delete", class="change_role") }}
+        {% elif account.admin %}
+          {{ button_to("Simple visiteur", "/admin/comptes/" ~ account.id ~ "/admin", method="delete", class="change_role") }}
+        {% elif not account.inactive %}
+          {{ button_to("Mainteneur", "/admin/comptes/" ~ account.id ~ "/maintainer", class="change_role") }}
+          {{ button_to("Modérateur", "/admin/comptes/" ~ account.id ~ "/moderator", class="change_role") }}
+          {{ button_to("Animateur", "/admin/comptes/" ~ account.id ~ "/editor", class="change_role") }}
+          {{ button_to("Admin", "/admin/comptes/" ~ account.id ~ "/admin", class="change_role") }}
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+{% include "shared._pagination" %}
+{% endblock %}

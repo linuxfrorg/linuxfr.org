@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set f_slug = forum.slug | default(forum.cached_slug | default(forum.id)) -%}
+{%- set root_url = base_url ~ '/forums/' ~ f_slug -%}
+<feed xml:lang="fr_FR" xmlns="http://www.w3.org/2005/Atom" xmlns:wfw="http://wellformedweb.org/CommentAPI/">
+  <id>tag:linuxfr.org,2005:/forums/{{ f_slug }}</id>
+  <link rel="alternate" type="text/html" href="{{ root_url }}"/>
+  <link rel="self" type="application/atom+xml" href="{{ root_url }}.atom"/>
+  <title>LinuxFr.org&nbsp;: le forum {{ forum.title }}</title>
+  <updated>{{ posts[0].created_at if (posts is defined and posts | length > 0) else '' }}</updated>
+  <icon>/favicon.png</icon>
+  {%- for post in posts %}
+    {% include "posts._post_atom" %}
+  {%- endfor %}
+</feed>

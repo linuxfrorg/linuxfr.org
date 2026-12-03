@@ -1,0 +1,28 @@
+{% extends "layouts.application" %}
+
+{% block title %}Partager un lien - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Partager un lien</h1>
+
+  <p>
+    La rubrique «&nbsp;liens&nbsp;» est destinée à recevoir les euh… liens vers des contenus en rapport avec la ligne éditoriale de LinuxFr.org.
+    En particulier, et de manière non exhaustive, les articles concernant Linux, les logiciels libres, le matériel libre et les arts libres sont les bienvenus.
+    Vous pouvez aussi partager ici des liens vers vos propres contenus hébergés ailleurs.
+  </p>
+
+  <p>
+    Les <a href="/regles_de_moderation">règles de modération</a> sont applicables aux liens comme au reste du site.
+  </p>
+
+  {% if preview_mode is defined and preview_mode and (bookmark.valid is not defined or bookmark.valid) %}
+    {% with preview = bookmark %}{% include "bookmarks._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/liens" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {% include "bookmarks._form" %}
+  </form>
+</main>
+{% endblock %}

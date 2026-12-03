@@ -1,0 +1,46 @@
+{% from "shared._macros" import content_path, translate_content_type %}
+<h2>
+  Vos derniers commentaires
+</h2>
+{% if comments | length == 0 %}
+  <p>
+    Vous n’avez posté aucun commentaire
+  </p>
+{% else %}
+  {% if self_answer is defined and self_answer %}
+    <a href="?">Ne pas inclure les réponses à mes commentaires</a>
+  {% else %}
+    <a href="?self=1">Inclure les réponses à mes commentaires</a>
+  {% endif %}
+  <br />
+  <div class="table_container">
+    <table id="my_comments">
+      <tr>
+        <th class="left">Fil initiateur</th>
+        <th class="left">Sujet du commentaire</th>
+        <th class="left">Date</th>
+        <th class="number">Note</th>
+        <th class="number"><abbr title="Nombre de réponses">Rép.</abbr></th>
+        <th class="left">Dernière réponse</th>
+      </tr>
+      {% for comment in comments %}
+        {% if comment.node is defined and comment.node %}
+          {% set answer = comment.latest_answer if (comment.latest_answer is defined) else none %}
+          <tr>
+            <td>{{ translate_content_type(comment.content_type) }}&nbsp;: <a href="{{ content_path(comment.content) }}">{{ comment.content.title }}</a></td>
+            <td><a href="{{ content_path(comment.node.content) }}#comment-{{ comment.id }}">{{ comment.title }}</a></td>
+            <td class="date">{{ comment.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+            <td class="number">{{ comment.bound_score }}</td>
+            <td class="number">
+              {% if answer and not (answer.read_by_current | default(true)) %}
+                <img src="/images/icones/comment.png" alt="Nouveaux commentaires !" class="thread-new-comments" />
+              {% endif %}
+              {{ comment.nb_answers }}
+            </td>
+            <td class="date">{{ answer.created_at | date(format='%d %B %Y à %H:%M') if answer else " " }}</td>
+          </tr>
+        {% endif %}
+      {% endfor %}
+    </table>
+  </div>
+{% endif %}

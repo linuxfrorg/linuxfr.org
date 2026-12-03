@@ -1,0 +1,21 @@
+<h2>
+  Vos dépêches dans l’espace de rédaction
+</h2>
+{% if drafts | length == 0 %}
+  Vous n’êtes à l’origine d’aucune dépêche dans l’espace de rédaction.
+{% else %}
+  <table id="my_drafts">
+    <tr>
+      <th class="left">Section</th>
+      <th class="left">Sujet</th>
+      <th class="left">Date de création</th>
+    </tr>
+    {% for news in drafts %}
+      <tr>
+        <td>{{ news.section.title }}</td>
+        <td><a href="/redaction/news/{{ news.slug | default(news.cached_slug | default(news.id)) }}">{{ news.title }}</a></td>
+        <td>{{ news.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}

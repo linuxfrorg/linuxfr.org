@@ -1,0 +1,30 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import messages_on_error %}
+
+{% block title %}Créer une page de wiki - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Créer une page de wiki</h1>
+
+  <p>
+    Des <a href="/regles_de_moderation">règles de modération</a> sont applicables aux pages du wiki (et au reste du site).
+  </p>
+
+  {% if preview_mode is defined and preview_mode and (wiki_page.valid is not defined or wiki_page.valid) %}
+    {% with preview = wiki_page %}{% include "wiki_pages._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/wiki" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {{ messages_on_error(wiki_page) }}
+    <p>
+      <label for="wiki_page_title">Titre</label>
+      <input autocomplete="off" required="required" spellcheck="true" maxlength="100" size="100" type="text" value="{{ wiki_page.title | default(old('wiki_page.title', '')) }}" name="wiki_page[title]" id="wiki_page_title" />
+    </p>
+    {% include "wiki_pages._form" %}
+  </form>
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

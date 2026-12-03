@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE board SYSTEM "tp-0.1.dtd">
+<board site="https://linuxfr.org/">
+  {%- for board in boards %}
+  <post time="{{ board.created_at_timestamp | default(board.created_at | date(format='%Y%m%d%H%M%S')) }}" id="{{ board.id }}">
+    <info>{{ board.user_agent }}</info>
+    <message>{{ board.message }}</message>
+    <login>{{ board.user_name }}</login>
+  </post>
+  {%- endfor %}
+</board>

@@ -1,0 +1,30 @@
+<form action="/redaction/links{% if link.persisted is defined and link.persisted %}/{{ link.id }}{% endif %}" accept-charset="UTF-8" method="post">
+  {% if link.persisted is defined and link.persisted %}
+    <input type="hidden" name="_method" value="put" />
+  {% else %}
+    <input type="hidden" name="news_id" value="{{ news.id }}" />
+  {% endif %}
+  {{ csrf_field() | safe }}
+  <div class="link">
+    <input maxlength="100" autocomplete="off" placeholder="Titre" size="100" type="text" value="{{ link.title | default('') }}" name="link[title]" id="link_title" />
+    <input autocomplete="off" placeholder="Adresse" type="url" value="{{ link.url | default('') }}" name="link[url]" id="link_url" />
+    <select name="link[lang]" id="link_lang">
+      {% for lang_name, lang_code in langs | default([]) %}
+        <option value="{{ lang_code }}"{% if link.lang is defined and link.lang == lang_code %} selected="selected"{% endif %}>{{ lang_name }}</option>
+      {% endfor %}
+    </select>
+    <br />
+    <ul class="error" style="display: none"></ul>
+    {% if link.persisted is defined and link.persisted %}
+      <button class="cancel" data-url="/redaction/links/{{ link.id }}/unlock" type="button">Annuler</button>
+    {% else %}
+      <button class="cancel" type="button">Annuler</button>
+    {% endif %}
+    <input type="submit" name="commit" value="OK" />
+    {% if link.persisted is defined and link.persisted %}
+      <p>
+        Note: pour supprimer le lien, videz le champ Adresse et cliquez sur OK
+      </p>
+    {% endif %}
+  </div>
+</form>

@@ -1,0 +1,21 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les messages du forum {{ forum.title }} - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom du forum {{ forum.title }}" href="/forums/{{ forum.slug | default(forum.cached_slug | default(forum.id)) }}.atom" />
+{% endblock %}
+
+{% block column %}
+  {% include "forums._box" %}
+{% endblock %}
+
+{% block content %}
+<h1>Les messages du forum {{ forum.title }}</h1>
+{% set section_feeds = [{"href": "/forums/" ~ (forum.slug | default(forum.cached_slug | default(forum.id))) ~ ".atom", "title": "Flux Atom du forum " ~ forum.title}] %}
+{% if current_account is defined and current_account %}
+  {% set new_content_link %}<a href="/posts/nouveau?forum_id={{ forum.id }}">Poster dans les forums</a>{% endset %}
+{% endif %}
+{% set items = posts %}
+{% include "shared._paginated_section" %}
+{% endblock %}

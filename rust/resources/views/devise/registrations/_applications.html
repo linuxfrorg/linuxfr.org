@@ -1,0 +1,31 @@
+{% from "shared._macros" import button_to %}
+<h2>Applications OAuth</h2>
+<p>
+  Si vous développez des applications web, vous pouvez
+  <a href="/api/applications">enregistrer votre application</a>
+  pour bénéficier de l’API OAuth2 de LinuxFr.org.
+</p>
+
+{% if current_account.authorized_applications is defined and current_account.authorized_applications | length > 0 %}
+  <p>
+    Vous pouvez révoquer les autorisations données aux applications avant
+    leur expiration&nbsp;:
+  </p>
+
+  <table id="authorized_applications">
+    <tr>
+      <th>Application</th>
+      <th>Enregistrée le</th>
+      <th>Actions</th>
+    </tr>
+    {% for app in current_account.authorized_applications %}
+      <tr>
+        <td>{{ app.name }}</td>
+        <td>{{ app.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+        <td>{{ button_to("Révoquer", "/api/authorized_applications/" ~ app.id, method="delete", confirm="Révoquer cette autorisation ?", class="delete_button") }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>Vous n’avez donné aucune autorisation à des applications.</p>
+{% endif %}

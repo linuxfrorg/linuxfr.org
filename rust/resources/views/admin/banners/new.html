@@ -1,0 +1,19 @@
+{% extends "layouts.application" %}
+
+{% block title %}Nouvelle bannière - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Nouvelle bannière</h1>
+{% include "admin.banners._warning" %}
+
+{% if preview_mode is defined and preview_mode %}
+  <div class="banner">
+    {{ banner.content | default('') | safe }}
+  </div>
+{% endif %}
+
+<form action="/admin/bannieres" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "admin.banners._form" %}
+</form>
+{% endblock %}

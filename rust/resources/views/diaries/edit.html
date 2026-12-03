@@ -1,0 +1,44 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Éditer un journal - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set owner_slug = diary.owner.slug | default(diary.owner.cached_slug | default(diary.owner.id)) -%}
+{%- set diary_slug = diary.slug | default(diary.cached_slug | default(diary.id)) -%}
+<main id="contents" role="main">
+  <h1>Éditer un journal</h1>
+
+  {% if preview_mode is defined and preview_mode and (diary.valid is not defined or diary.valid) %}
+    {% with preview = diary %}{% include "diaries._preview" %}{% endwith %}
+  {% endif %}
+
+  <h2>Édition</h2>
+  <form action="/users/{{ owner_slug }}/journaux/{{ diary_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "diaries._form" %}
+  </form>
+
+  <h2>Modération</h2>
+  <form action="/users/{{ owner_slug }}/journaux/{{ diary_slug }}/move" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    <p>
+      <label for="post_forum_id">Forum</label>
+      <select required="required" name="post[forum_id]" id="post_forum_id">
+        <option value=""></option>
+        {% for ftitle, fid in forums_select_list | default([]) %}
+          <option value="{{ fid }}">{{ ftitle }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <input type="submit" name="commit" value="Déplacer vers les forums" data-confirm="Confirmez‑vous vouloir déplacer ce journal ?" />
+    </p>
+  </form>
+  {{ button_to("Proposer en dépêche", "/users/" ~ owner_slug ~ "/journaux/" ~ diary_slug ~ "/convert", class="ok_button") }}
+  {{ button_to("Supprimer", "/users/" ~ owner_slug ~ "/journaux/" ~ diary_slug, method="delete", confirm="Confirmez‑vous vouloir supprimer ce journal ?", class="delete_button") }}
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

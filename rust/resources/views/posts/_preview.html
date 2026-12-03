@@ -1,0 +1,6 @@
+{% set record = preview %}
+{% set article_title %}{% if preview.forum is defined and preview.forum %}<a class="topic" href="/forums/{{ preview.forum.slug | default(preview.forum.cached_slug | default(preview.forum.id)) }}">Forum {{ preview.forum.title }}</a> {% endif %}<a href="#">{{ preview.spellchecked_title | default(preview.title) | safe }}</a>{% endset %}
+{% set article_body %}{{ preview.spellchecked_body | default(preview.body | default('')) | safe }}{% endset %}
+{% with preview_mode = true %}
+  {% include "nodes._content" %}
+{% endwith %}

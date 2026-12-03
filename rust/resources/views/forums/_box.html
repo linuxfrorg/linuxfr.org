@@ -1,0 +1,18 @@
+<div id="forum_box" class="box">
+  <h1>Forums</h1>
+  <ul>
+    {% for title, group_forums in (forums_grouped if forums_grouped is defined else forums | groupby('first_level')) %}
+      <li class="forum">
+        <span>{{ title }}</span>
+        <ul>
+          {% for forum in group_forums %}
+            {% set f_slug = forum.slug | default(forum.cached_slug | default(forum.id)) %}
+            <li>
+              <a href="/forums/{{ f_slug }}">{{ forum.second_level if forum.active else "(" ~ forum.second_level ~ ")" }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

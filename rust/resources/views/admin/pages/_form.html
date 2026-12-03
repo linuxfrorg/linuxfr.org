@@ -1,0 +1,18 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(page) }}
+
+<p>
+  <label for="page_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" type="text" value="{{ page.title | default(old('page.title', '')) }}" name="page[title]" id="page_title" />
+</p>
+<p>
+  <label for="page_slug">Slug</label>
+  <input required="required" type="text" value="{{ page.slug | default(old('page.slug', '')) }}" name="page[slug]" id="page_slug" />
+</p>
+<p>
+  <label for="page_body">Corps de la page</label>
+  <textarea name="page[body]" id="page_body">{{ page.body | default(old('page.body', '')) }}</textarea>
+</p>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

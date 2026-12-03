@@ -1,0 +1,164 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}Statistiques sur le système de suivi - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur le système de suivi</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <p>
+      Ces statistiques ne prennent en compte que le système de suivi, en dehors des indésirables qui sont supprimés, et des demandes envoyées par courriel, messagerie instantanée, lettres d’avocat, kernel&nbsp;panic et autres erreurs Nginx.
+    </p>
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <p>
+      {{ pluralize(stats.states["opened"], "entrée ouverte", "entrées ouvertes") }},
+      {{ pluralize(stats.states["invalid"], "invalide") }} et
+      {{ pluralize(stats.states["fixed"], "fermée") }}, soit un total de {{ pluralize(stats.states["total"], "entrée envoyée", "entrées envoyées") }}
+      par {{ pluralize(stats.distinct_users, "visiteur") }} (en groupant les anonymes).
+    </p>
+    <p>
+      Le temps moyen de résolution est de {{ pluralize(stats.average_time, "jour") }}.
+    </p>
+    <p>
+      La moitié des entrées fermées ont été traitées en moins de {{ pluralize(stats.median_time, "jour") }}.
+    </p>
+
+    {% if stats.top_reporters is defined and stats.top_reporters | length > 0 %}
+      {% set maxval = stats.top_reporters_max | default(1) %}
+      <h2 id="nbouvertes">Utilisateurs et utilisatrices ayant ouvert le plus grand nombre d’entrées</h2>
+      <table>
+        <tr>
+          <th>Personne</th>
+          <th>Nombre d’entrées ouvertes</th>
+        </tr>
+        {% for user in stats.top_reporters %}
+          <tr>
+            <td class="stat">
+              <a href="/users/{{ user['cached_slug'] }}">{{ user["name"] }}</a>
+            </td>
+            <td>
+              <div class="stat misc" style="width: {{ ((width_stats * user["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ user["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    {% if stats.good_workers is defined and stats.good_workers | length > 0 %}
+      {% set maxval = stats.good_workers_max | default(1) %}
+      <h2 id="nbfermees">Nombre d’entrées fermées par les équipes de maintenance et d'administration</h2>
+      <table>
+        <tr>
+          <th>Personne</th>
+          <th>Nombre d’entrées fermées</th>
+        </tr>
+        {% for worker in stats.good_workers %}
+          <tr>
+            <td class="stat">
+              <a href="/users/{{ worker['cached_slug'] }}">{{ worker["name"] }}</a>
+            </td>
+            <td>
+              <div class="stat misc" style="width: {{ ((width_stats * worker["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ worker["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    {% if stats.by_year is defined and stats.by_year | length > 0 %}
+      {% set maxval = stats.by_year_max | default(1) %}
+      <h2 id="an">Total des entrées par année d’ouverture et par état</h2>
+      <table>
+        <tr>
+          <th>Année</th>
+          <th>Entrées ouvertes</th>
+          <th>Entrées corrigées</th>
+          <th>Entrées invalidées</th>
+          <th>Total annuel</th>
+        </tr>
+        {% for year, states in stats.by_year | items %}
+          <tr>
+            <td class="stat">{{ year }}</td>
+            <td>
+              <div class="stat opened" style="width:{{ ((width_stats * states["opened"] / maxval / 3) | int) if maxval > 0 else 0 }}px;">{{ states["opened"] }}</div>
+            </td>
+            <td>
+              <div class="stat fixed" style="width:{{ ((width_stats * states["fixed"] / maxval / 3) | int) if maxval > 0 else 0 }}px;">{{ states["fixed"] }}</div>
+            </td>
+            <td>
+              <div class="stat invalid" style="width:{{ ((width_stats * states["invalid"] / maxval / 3) | int) if maxval > 0 else 0 }}px;">{{ states["invalid"] }}</div>
+            </td>
+            <td class="total">{{ (states["opened"] | default(0)) + (states["fixed"] | default(0)) + (states["invalid"] | default(0)) }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    {% if stats.states["total"] | default(0) > 0 %}
+      <h2 id="mois">Évolution mensuelle du nombre d’entrées dans le système de suivi par état</h2>
+      {% set maxval = stats.by_month_max | default(1) %}
+      <table>
+        <tr>
+          <th>Mois</th>
+          <th>Entrées restantes</th>
+          <th>Nouvelles entrées</th>
+          <th>Total ouvertes</th>
+          <th>Entrées corrigées</th>
+          <th>Entrées invalidées</th>
+        </tr>
+        {% set ns = namespace(total=0) %}
+        {% for month, mstates in stats.by_month | dictsort %}
+          {% set opened = mstates["opened"] | default(0) %}
+          {% set fixed = mstates["fixed"] | default(0) %}
+          {% set invalid = mstates["invalid"] | default(0) %}
+          <tr>
+            <td class="stat">
+              {{ month[4:6] ~ ' ' ~ month[0:4] }}
+            </td>
+            <td>
+              <div class="stat remaining" style="width:{{ ((width_stats * ns.total / maxval / 4) | int) if maxval > 0 else 0 }}px;">{{ ns.total }}</div>
+            </td>
+            <td>
+              <div class="stat month_new" style="width:{{ ((width_stats * opened / maxval / 4) | int) if maxval > 0 else 0 }}px;">{{ opened }}</div>
+            </td>
+            <td>
+              {% set ns.total = ns.total + opened - fixed - invalid %}{{ ns.total }}
+            </td>
+            <td>
+              <div class="stat month_fixed" style="width:{{ ((width_stats * fixed / maxval / 4) | int) if maxval > 0 else 0 }}px;">{{ fixed }}</div>
+            </td>
+            <td>
+              <div class="stat month_invalid" style="width:{{ ((width_stats * invalid / maxval / 4) | int) if maxval > 0 else 0 }}px;">{{ invalid }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+
+      <h2 id="categorie">Nombre d’entrées dans le système de suivi par catégorie</h2>
+      {% set maxval = stats.by_category_max | default(1) %}
+      <table>
+        <tr>
+          <th>Catégorie</th>
+          <th>Nombre d’entrées</th>
+        </tr>
+        {% for category in stats.by_category %}
+          <tr>
+            <td class="stat">{{ category["name"] }}</td>
+            <td>
+              <div class="stat category" style="width: {{ ((width_stats * category["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ category["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

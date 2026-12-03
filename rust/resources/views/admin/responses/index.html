@@ -1,0 +1,26 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les réponses de refus pour les dépêches - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les réponses de refus pour les dépêches</h1>
+
+<p><a href="/admin/reponses/new">Créer une réponse</a></p>
+
+<table>
+  <tr>
+    <th>Nom</th>
+    <th>Actions</th>
+  </tr>
+  {% for resp in responses %}
+    <tr>
+      <th>{{ resp.title }}</th>
+      <th>
+        <a href="/admin/reponses/{{ resp.id }}/edit">Modifier</a>
+        {{ button_to("Supprimer", "/admin/reponses/" ~ resp.id, method="delete", confirm="Supprimer la réponse ?", class="delete_button") }}
+      </th>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

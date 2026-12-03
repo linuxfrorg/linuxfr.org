@@ -1,0 +1,28 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import messages_on_error %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h2>Changer de mot de passe</h2>
+
+  <form action="/compte/password" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {{ messages_on_error(account) }}
+    <input type="hidden" value="{{ account.reset_password_token | default('') }}" name="account[reset_password_token]" id="account_reset_password_token" />
+    <p>
+      <label for="account_password">Mot de passe</label>
+      <input type="password" name="account[password]" id="account_password" />
+    </p>
+    <p>
+      <label for="account_password_confirmation">Confirmation du mot de passe</label>
+      <input type="password" name="account[password_confirmation]" id="account_password_confirmation" />
+    </p>
+    <p>
+      <input type="submit" name="commit" value="Enregistrer" />
+    </p>
+  </form>
+
+  {% include "devise.shared._links" %}
+</main>
+{% endblock %}

@@ -1,0 +1,24 @@
+{%- set c = thread.comment -%}
+{%- if c.css_class is defined and c.css_class -%}
+  {%- set c_classes = c.css_class -%}
+{%- else -%}
+  {%- set c_classes = "comment score" ~ (c.bound_score | default(0)) -%}
+  {%- if c.read_by_current is defined and not c.read_by_current -%}{%- set c_classes = c_classes ~ " new-comment" -%}{%- endif -%}
+  {%- if current_account is defined and current_account and c.vote_by_current is defined and c.vote_by_current -%}{%- set c_classes = c_classes ~ " vote-" ~ c.vote_by_current -%}{%- endif -%}
+  {%- if loop is defined -%}{%- set c_classes = c_classes ~ (" odd" if loop.index0 is even else " even") -%}{%- endif -%}
+  {%- if not (current_account is defined and current_account) and (c.score | default(0) | int) < 0 -%}{%- set c_classes = c_classes ~ " fold" -%}{%- endif -%}
+{%- endif -%}
+<li id="comment-{{ c.id }}" class="{{ c_classes }}">
+  {% with comment = c, hide_content_title = 1 %}
+    {% include "comments._comment" %}
+  {% endwith %}
+  {% if thread.children is defined and thread.children | length > 0 %}
+    <ul>
+      {% for child in thread.children %}
+        {% with thread = child %}
+          {% include "comments._thread" %}
+        {% endwith %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</li>

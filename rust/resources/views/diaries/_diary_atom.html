@@ -1,0 +1,31 @@
+{%- from "shared._macros" import cc_url -%}
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set owner_slug = diary.owner.slug | default(diary.owner.cached_slug | default(diary.owner.id)) -%}
+{%- set diary_slug = diary.slug | default(diary.cached_slug | default(diary.id)) -%}
+{%- set url = base_url ~ '/users/' ~ owner_slug ~ '/journaux/' ~ diary_slug -%}
+{%- set diary_node = diary.node if (diary.node is defined and diary.node) else diary -%}
+{%- set entry_html -%}
+{{ diary.body | default('') | safe }}<div><a href="{{ url }}.epub">Télécharger ce contenu au format EPUB</a></div>    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ diary_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:Diary/{{ diary.id }}</id>
+    <published>{{ diary.created_at | default('') }}</published>
+    <updated>{{ diary.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ diary.title }}</title>
+    {% if diary_node.cc_licensed is defined and diary_node.cc_licensed -%}
+    <rights>Licence CC&nbsp;By‑SA {{ cc_url(diary) }}</rights>
+    {% endif -%}
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ diary.owner.name }}</name>
+    </author>
+    {% for tag in diary_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ diary_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

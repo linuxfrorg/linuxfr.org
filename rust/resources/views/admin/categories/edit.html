@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette catégorie - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier cette catégorie</h1>
+<form action="/admin/categories/{{ category.id }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.categories._form" %}
+</form>
+{% endblock %}

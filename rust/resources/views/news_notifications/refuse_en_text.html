@@ -1,0 +1,21 @@
+{% autoescape false %}Hi,
+
+This is an automatic message.
+
+LinuxFr.org is a French speaking only website.
+
+The proposed news was:
+
+{{ news.wiki_body | default('') }}
+
+{% for link in news.links | default([]) -%}
+* {{ link.title }} - {{ link.url }}
+{% endfor -%}
+
+{{ news.wiki_second_part | default('') }}
+
+Regards,
+
+-- 
+The moderation team.
+{% endautoescape %}

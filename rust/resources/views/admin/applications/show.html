@@ -1,0 +1,18 @@
+{% extends "layouts.application" %}
+
+{% block title %}Application {{ application.name }} - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Application {{ application.name }}</h1>
+
+<ul>
+  <li>Nom de l’application&nbsp;: <strong>{{ application.name }}</strong></li>
+  <li>Identifiant&nbsp;: <var>{{ application.uid }}</var></li>
+  <li>Secret&nbsp;: <var>{{ application.secret }}</var></li>
+  <li>Adresse de redirection&nbsp;: {{ application.redirect_uri }}</li>
+</ul>
+
+<p>
+  <a href="/admin/applications">Revenir à la liste des applications</a>
+</p>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% from "shared._macros" import pluralize %}
+<ul class="poll archived">
+  {% for answer in poll.answers %}
+    <li>
+      {{ answer.formatted | safe }} :
+      <div class="result" style="width: {{ answer.percent }}%;">
+        {{ answer.votes }}
+      </div>
+      ({{ answer.percent }} %)
+    </li>
+  {% endfor %}
+</ul>
+<p class="total_votes">
+  Total :
+  {{ pluralize(poll.total_votes, "vote") }}
+</p>

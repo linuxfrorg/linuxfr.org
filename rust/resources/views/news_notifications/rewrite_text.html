@@ -1,0 +1,15 @@
+{% autoescape false %}{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+Bonjour,
+
+Une dépêche à laquelle vous avez contribué a été renvoyée dans l’espace de
+rédaction par l’équipe de modération.
+
+Vous pouvez compléter votre dépêche en vous rendant à cette adresse :
+{{ base_url }}/redaction/news/{{ news_slug }}
+
+Cordialement,
+
+-- 
+L’équipe de LinuxFr.org
+{% endautoescape %}

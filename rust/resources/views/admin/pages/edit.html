@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette page - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier cette page</h1>
+<form action="/admin/pages/{{ page.slug | default(page.id) }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.pages._form" %}
+</form>
+{% endblock %}

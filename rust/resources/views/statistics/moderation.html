@@ -1,0 +1,210 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, translate_content_type, day_name, user_path %}
+
+{% block title %}Statistiques sur la modération - LinuxFr.org{% endblock %}
+
+{% block content %}
+<script src="/assets/sorttable.js"></script>
+
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur la modération</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+    <p>
+      Voir aussi <a href="/regles_de_moderation">les règles de modération</a>
+    </p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#jour">Jour de modération</a></li>
+      <li><a href="#criteres">Critères de modération d’une dépêche</a></li>
+      <li><a href="#temps_depeches">Temps d’édition et de modération d’une dépêche</a></li>
+      <li><a href="#actes">Actes de modération</a></li>
+      <li><a href="#apriori_news">Modération a priori des dépêches</a></li>
+    </ul>
+
+    <h2 id="criteres">Critères de modération d’une dépêche</h2>
+    <ul>
+      <li>+1 par avis positif et −1 par avis négatif</li>
+      <li>Seuil d’acceptation = {{ accept_threshold | default(0) }}</li>
+      <li>Seuil de refus = {{ refuse_threshold | default(0) }}</li>
+    </ul>
+
+    {% if stats.by_day is defined and stats.by_day | length > 0 %}
+      {% set maxval = stats.by_day_max | default(1) %}
+      <h2 id="temps_depeches">Jour de modération</h2>
+      <table>
+        <tr>
+          <th>Contenu</th>
+          <th>Jour</th>
+          <th>Nombre de modération</th>
+        </tr>
+        {% for day in stats.by_day %}
+          {% set contentclass = "content" ~ (day["type"] | lower) %}
+          <tr>
+            <td>
+              <div class="stat stats100px {{ contentclass }}">{{ translate_content_type(day["type"]) }}</div>
+            </td>
+            <td class="stat {{ contentclass }}">{{ day_name(day["day"]) }}</td>
+            <td>
+              <div class="stat {{ contentclass }}" style="width: {{ ((width_stats * day["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ day["cnt"] }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+
+      <h2 id="temps_depeches">Temps d’édition et de modération d’une dépêche</h2>
+      <p>
+        Temps passé entre la création d’une dépêche (temps d’édition compris) et sa modération finale&nbsp;:
+      </p>
+      <table class="sortable">
+        <tr>
+          <th>Année</th>
+          <th>Médiane (h)</th>
+          <th>95ᵉ&nbsp;percentile (h)</th>
+          <th>Moyenne (h)</th>
+          <th>Écart‑type (h)</th>
+          <th>Minimum (min)</th>
+          <th>Maximum (h)</th>
+        </tr>
+        {% for avg in stats.average_time %}
+          {% if avg["cnt"] > 0 %}
+            <tr>
+              <td class="stat">{{ avg["year"] }}</td>
+              <td class="stat">{{ avg["median_50"] | default('') }}</td>
+              <td class="stat">{{ avg["median_95"] | default('') }}</td>
+              <td class="stat">{{ (avg["duration"] / (avg["cnt"] * 3600)) | int }}</td>
+              <td class="stat">{{ (avg["std"] / 3600) | int }}</td>
+              <td class="stat">{{ (avg["min"] / 60) | int }}</td>
+              <td class="stat">{{ (avg["max"] / 3600) | int }}</td>
+            </tr>
+          {% else %}
+            aucune information disponible
+          {% endif %}
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    <h2 id="actes">Actes de modération</h2>
+    {% if stats.acts_by_year is defined and stats.acts_by_year | length > 0 %}
+      {% set maxval = stats.acts_by_year_max | default(1) %}
+      <table>
+        <tr>
+          <th>Année</th>
+          <th>Acte</th>
+          <th>Nombre</th>
+        </tr>
+        {% for year, act in stats.acts_by_year | items %}
+          {% for description, cnt in act | items %}
+            <tr>
+              {% if loop.first %}
+                <td class="stat" rowspan="{{ act | length }}">{{ year }}</td>
+              {% endif %}
+              <td class="stat">{{ description }}</td>
+              <td>
+                <div class="stat stat" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+              </td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    <h2 id="apriori_news">Modération a priori des dépêches</h2>
+    <ul>
+      <li><a href="#moderation">Sur les derniers jours</a></li>
+      <li><a href="#moderationEpoch">Depuis Epoch ou le début des données</a></li>
+    </ul>
+
+    {% set yday = current_yday | default(1) %}
+    <p>Sur l’année, en {{ pluralize(yday, "jour") }} :</p>
+    <ul>
+      <li>
+        {% set extra = (stats.news_by_day * 365 / yday) | int %}
+        {{ pluralize(stats.news_by_day, "dépêche publiée", "dépêches publiées") }} (extrapolation annuelle de {{ extra }})
+      </li>
+      <li>
+        {% set extra2 = (stats.amr_news_by_day * 365 / yday) | int %}
+        {{ pluralize(stats.amr_news_by_day, "dépêche publiée écrite", "dépêches publiées écrites") }} par l’équipe du site (extrapolation annuelle de&nbsp;{{ extra2 }})
+      </li>
+    </ul>
+
+    <h3 id="moderation">Sur les derniers jours</h3>
+
+    <p>Il y a eu {{ pluralize(stats.moderated_news_7 | default(0), "dépêche modérée", "dépêches modérées") }} (acceptation ou rejet) sur les sept derniers jours, {{ pluralize(stats.moderated_news_31 | default(0), "dépêche modérée", "dépêches modérées") }} sur les trente‑et‑un derniers jours et {{ pluralize(stats.moderated_news_90 | default(0), "dépêche modérée", "dépêches modérées") }} sur les quatre-vingt-dix (ou nonante) derniers jours.</p>
+
+    {% if amr_users is defined and amr_users | length > 0 %}
+      <h4>Équipe de modération actuelle ({{ amr_users | length }})</h4>
+      <table class="sortable">
+        <tr>
+          <th></th>
+          <th>Modérations (7 j)</th>
+          <th>Modérations (31 j)</th>
+          <th>Modérations (90 j)</th>
+          <th>Éditions (7 j)</th>
+          <th>Éditions (31 j)</th>
+          <th>Éditions (90 j)</th>
+          <th>Autres actes (31 j)</th>
+          <th>Autres actes (90 j)</th>
+          <th>Votes (31 j)</th>
+          <th>Dernière dépêche</th>
+          <th class="sorttable_numeric">Dépêches cette année en tant qu’auteur</th>
+        </tr>
+        {% for user in amr_users %}
+          <tr>
+            <td class="stat"><a href="{{ user_path(user.user) }}">{{ user.user.name }}</a></td>
+            <td class="stat">{{ user.mod_7 }}</td>
+            <td class="stat">{{ user.mod_31 }}</td>
+            <td class="stat">{{ user.mod_90 }}</td>
+            <td class="stat">{{ user.ed_7 }}</td>
+            <td class="stat">{{ user.ed_31 }}</td>
+            <td class="stat">{{ user.ed_90 }}</td>
+            <td class="stat">{{ user.acts_31 }}</td>
+            <td class="stat">{{ user.acts_90 }}</td>
+            <td class="stat">{{ user.votes_31 }}</td>
+            <td class="stat">{{ user.last_news_at }}</td>
+            <td class="stat">{{ user.news_this_year }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <h4>Il n’y a actuellement aucune équipe de modération</h4>
+    {% endif %}
+
+    <h3 id="moderationEpoch">Depuis Epoch ou le début des données</h3>
+
+    {% if stats.top_amr is defined and stats.top_amr | length > 0 %}
+      <h4>Membre passé ou présent de l’équipe de modération ({{ stats.top_amr | length }})</h4>
+      <table class="sortable">
+        <tr>
+          <th></th>
+          <th>Modérations</th>
+          <th>Votes</th>
+          <th>Éditions</th>
+        </tr>
+        {% for user in stats.top_amr %}
+          <tr>
+            <td class="stat">
+              {% if user["login"] is none %}
+                {{ user["name"] }}
+              {% else %}
+                <a href="/users/{{ user['cached_slug'] | default(user['moderator_id']) }}">{{ user["name"] }}</a>
+              {% endif %}
+            </td>
+            <td class="stat">{{ user["cnt"] | int }}</td>
+            <td class="stat">{{ user["nb_votes"] | default(0) }}</td>
+            <td class="stat">{{ user["nb_editions"] | default(0) }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <h4>Il n’y a actuellement aucune équipe de modération</h4>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

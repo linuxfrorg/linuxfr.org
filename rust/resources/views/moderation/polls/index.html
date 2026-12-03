@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Nouveaux sondages - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Nouveaux sondages</h1>
+  {% if polls | length == 0 %}
+    Aucune proposition de sondage.
+    <a href="/sondages/nouveau">En proposer un.</a>
+  {% else %}
+    {% for poll in polls %}
+      {% include "moderation.polls._poll" %}
+    {% endfor %}
+  {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% from "shared._macros" import pluralize %}
+<div id="near_tags_box" class="box">
+  <h1>Les étiquettes connexes</h1>
+  <ul>
+    {% for ntag in tag.near_tags %}
+      <li>
+        <span class="score" title="{{ pluralize(ntag.cnt, 'contenu commun', 'contenus communs') }}">{{ ntag.cnt }}</span>
+        <a href="/tags/{{ ntag.name }}{% if on_public is defined and on_public %}/public{% endif %}">{{ ntag.name }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

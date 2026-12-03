@@ -1,0 +1,4 @@
+{% autoescape false %}{% with content = post %}{% include "nodes._front_matter_md" %}{% endwith %}
+
+{{ post.wiki_body | default('') }}
+{% endautoescape %}

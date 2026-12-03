@@ -1,0 +1,10 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les dépêches du {{ day }}/{{ month }}/{{ year }} - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les dépêches du {{ day }}/{{ month }}/{{ year }}</h1>
+{% set new_content_link %}<a href="/news/nouveau">Proposer une dépêche</a>{% endset %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

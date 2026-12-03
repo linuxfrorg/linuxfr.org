@@ -1,0 +1,473 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, translate_content_type %}
+
+{% block title %}Statistiques sur les utilisatrices et utilisateurs - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur les utilisatrices et utilisateurs</h1>
+  {% set width_stats = 400 %}
+  {% set maxval = stats.nb_recently_seen_accounts | default(1) %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#stats_general">Général</a></li>
+      <li><a href="#stats_privileges">Comptes avec privilèges</a></li>
+      <li><a href="#stats_contenus">Contenus publiés</a></li>
+      <li><a href="#stats_news_versions">Contribution sur une dépêche</a></li>
+      <li><a href="#stats_commentaires">Commentaires</a></li>
+      <li><a href="#stats_tags">Étiquettes (tags)</a></li>
+      <li><a href="#stats_infosperso">Informations personnelles</a></li>
+      <li><a href="#stats_courriel">Domaines des courriels</a></li>
+      <li><a href="#stats_xmpp">Domaines XMPP</a></li>
+      <li><a href="#stats_mastodon">Domaines Mastodon</a></li>
+      <li><a href="#stats_fonctionnalites">Utilisation des fonctionnalités</a></li>
+      <li><a href="#stats_css">Style (CSS)</a></li>
+      <li><a href="#stats_karma">Karma des utilisatrices et utilisateurs</a></li>
+      <li><a href="#stats_anciennete">Ancienneté des comptes</a></li>
+      <li><a href="#stats_state">Statut des comptes</a></li>
+
+      <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+    </ul>
+  </div>
+
+  <h2 id="stats_general">Général</h2>
+  <ul>
+    <li>
+      {{ pluralize(stats.nb_users, "utilisatrice ou utilisateur", "utilisatrices et utilisateurs") }} ayant ou ayant eu des comptes (et encore présents en base de données)
+    </li>
+    <li>
+      {{ pluralize(stats.nb_accounts, "compte") }}
+    </li>
+    <li>
+      {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois avec {{ pluralize(stats.no_visit["avg"], "jour") }} de moyenne sans visite et {{ pluralize(stats.no_visit["stddev"], "jour") }} d’écart‑type
+    </li>
+    <li>
+      {{ pluralize(stats.nb_waiting_accounts, "compte") }} en attente
+    </li>
+    <li>
+      {{ pluralize(stats.nb_closed_accounts, "compte fermé", "comptes fermés") }}
+    </li>
+  </ul>
+
+  <h2 id="stats_privileges">Utilisatrices et utilisateurs avec privilèges</h2>
+  <p>
+    <a href="/equipe">Voir l’équipe du site</a>
+  </p>
+
+  <h2 id="stats_contenus">Contenus publiés</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Type de contenu</th>
+      <th>Depuis Epoch</th>
+      <th>Actifs</th>
+      <th>Depuis un an</th>
+      <th>Actifs</th>
+      <th>Depuis trois mois</th>
+      <th>Actifs</th>
+    </tr>
+    {% for authors in stats.nb_content_authors %}
+      {% set contentclass = "content" ~ (authors["content_type"] | lower) %}
+      {% set last3Months = authors["last_3_months"] if (authors["last_3_months"] is defined) else none %}
+      {% set lastYear = authors["last_year"] if (authors["last_year"] is defined) else none %}
+      <tr>
+        <td>
+          <div class="stat stats100px {{ contentclass }}">{{ translate_content_type(authors["content_type"]) }}</div>
+        </td>
+        <td>
+          <div class="stat {{ contentclass }}" style="width: {{ ((width_stats * authors["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ authors["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * authors["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          {% if lastYear is not none %}
+            <div class="stat {{ contentclass }}" style="width: {{ ((width_stats * lastYear["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ lastYear["cnt"] }}</div>
+          {% else %}
+            &nbsp;
+          {% endif %}
+        </td>
+        <td>
+          {% if lastYear is not none %}
+            {{ ((100.0 * lastYear["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%
+          {% else %}
+            &nbsp;
+          {% endif %}
+        </td>
+        <td>
+          {% if last3Months is not none %}
+            <div class="stat {{ contentclass }}" style="width: {{ ((width_stats * last3Months["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ last3Months["cnt"] }}</div>
+          {% else %}
+            &nbsp;
+          {% endif %}
+        </td>
+        <td>
+          {% if last3Months is not none %}
+            {{ ((100.0 * last3Months["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%
+          {% else %}
+            &nbsp;
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_news_versions">Contribution sur une dépêche</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>&nbsp;</th>
+      <th>Depuis Epoch</th>
+      <th>Actifs</th>
+      <th>Depuis un an</th>
+      <th>Actifs</th>
+      <th>Depuis trois mois</th>
+      <th>Actifs</th>
+    </tr>
+    {% set last3Months = stats.nb_news_versions_authors_90[0] if (stats.nb_news_versions_authors_90 is defined and stats.nb_news_versions_authors_90 | length > 0) else {"cnt": 0} %}
+    {% set lastYear = stats.nb_news_versions_authors_365[0] if (stats.nb_news_versions_authors_365 is defined and stats.nb_news_versions_authors_365 | length > 0) else {"cnt": 0} %}
+    {% for authors in stats.nb_news_versions_authors %}
+      <tr>
+        <td class="stat">Contributions</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * authors["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ authors["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * authors["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * lastYear["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ lastYear["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * lastYear["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * last3Months["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ last3Months["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * last3Months["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_commentaires">Commentaires</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>&nbsp;</th>
+      <th>Depuis Epoch</th>
+      <th>Actifs</th>
+      <th>Depuis un an</th>
+      <th>Actifs</th>
+      <th>Depuis trois mois</th>
+      <th>Actifs</th>
+    </tr>
+    {% set last3Months = stats.nb_comment_authors_90[0] if (stats.nb_comment_authors_90 is defined and stats.nb_comment_authors_90 | length > 0) else {"cnt": 0} %}
+    {% set lastYear = stats.nb_comment_authors_365[0] if (stats.nb_comment_authors_365 is defined and stats.nb_comment_authors_365 | length > 0) else {"cnt": 0} %}
+    {% for authors in stats.nb_comment_authors %}
+      <tr>
+        <td class="stat">Commentaires</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * authors["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ authors["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * authors["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * lastYear["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ lastYear["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * lastYear["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * last3Months["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ last3Months["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * last3Months["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_tags">Étiquettes (tags)</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>&nbsp;</th>
+      <th>Depuis Epoch</th>
+      <th>Actifs</th>
+      <th>Depuis un an</th>
+      <th>Actifs</th>
+      <th>Depuis trois mois</th>
+      <th>Actifs</th>
+    </tr>
+    {% set last3Months = stats.nb_tag_authors_90[0] if (stats.nb_tag_authors_90 is defined and stats.nb_tag_authors_90 | length > 0) else {"cnt": 0} %}
+    {% set lastYear = stats.nb_tag_authors_365[0] if (stats.nb_tag_authors_365 is defined and stats.nb_tag_authors_365 | length > 0) else {"cnt": 0} %}
+    {% for authors in stats.nb_tag_authors %}
+      <tr>
+        <td class="stat">Étiquettes (tags)</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * authors["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ authors["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * authors["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * lastYear["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ lastYear["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * lastYear["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * last3Months["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ last3Months["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * last3Months["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_infosperso">Informations personnelles</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Information</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+    </tr>
+    {% for field_key, field_label in [("homesite", "Site web personnel"), ("jabber_id", "Adresse XMPP"), ("mastodon_url", "Adresse Mastodon"), ("signature", "Signature"), ("avatar", "Avatar")] %}
+      {% set val = stats.filled[field_key] | default(0) %}
+      <tr>
+        <td class="stat">{{ field_label }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * val / maxval) | int) if maxval > 0 else 0 }}px;">{{ val }}</div>
+        </td>
+        <td>{{ ((100.0 * val / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_courriel">Domaines des courriels</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Domaines à plus de trois comptes</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+    </tr>
+    {% for domain in stats.top_email_domains %}
+      <tr>
+        <td class="stat">{{ domain["domain"] }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * domain["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ domain["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * domain["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_xmpp">Domaines XMPP</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Domaines à plus de trois comptes</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+      <th>Déclarés</th>
+    </tr>
+    {% set xmpp_total = stats.filled["jabber_id"] | default(1) %}
+    {% for domain in stats.top_xmpp_domains %}
+      <tr>
+        <td class="stat">{{ domain["domain"] }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * domain["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ domain["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * domain["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>{{ ((100.0 * domain["cnt"] / xmpp_total) | round | int) if xmpp_total > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_mastodon">Domaines Mastodon</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Domaines à plus de trois comptes</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+      <th>Déclarés</th>
+    </tr>
+    {% set mastodon_total = stats.filled["mastodon_url"] | default(1) %}
+    {% for domain in stats.top_mastodon_domains %}
+      <tr>
+        <td class="stat">{{ domain["domain"] }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * domain["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ domain["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * domain["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        <td>{{ ((100.0 * domain["cnt"] / mastodon_total) | round | int) if mastodon_total > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_fonctionnalites">Utilisation des fonctionnalités</h2>
+  <p>
+    Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:
+  </p>
+  <table>
+    <tr>
+      <th>Fonctionnalité</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+    </tr>
+    {% for key, label in [("News", "Dépêches en page d’accueil"), ("Diary", "Journaux en page d’accueil"), ("Post", "Entrées de forum en page d’accueil"), ("Poll", "Sondages en page d’accueil"), ("WikiPage", "Pages wiki en page d’accueil"), ("Tracker", "Entrées de suivi en page d’accueil"), ("Bookmark", "Liens en page d’accueil")] %}
+      {% set val = stats.on_home[key] | default(0) %}
+      <tr>
+        <td class="stat">{{ label }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * val / maxval) | int) if maxval > 0 else 0 }}px;">{{ val }}</div>
+        </td>
+        <td>{{ ((100.0 * val / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+    {% for key, label in [("sort_by_date_on_home", "Tri chronologique en page d’accueil"), ("hide_signature", "Masquage des signatures"), ("hide_avatar", "Masquage des avatars"), ("show_email", "Affichage public de l'adresse de courriel"), ("show_negative_nodes", "Affichage des contenus avec une note négative"), ("board_in_sidebar", "Affichage de la tribune dans une boîte latérale")] %}
+      {% set val = stats.preferences[key] | default(0) %}
+      <tr>
+        <td class="stat">{{ label }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * val / maxval) | int) if maxval > 0 else 0 }}px;">{{ val }}</div>
+        </td>
+        <td>{{ ((100.0 * val / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+  <p>
+    Ces fonctionnalités peuvent être modifiées sur la page des <a href="/compte/modifier">préférences</a>.
+  </p>
+
+  <h2 id="stats_css">Style (CSS)</h2>
+  <p>
+    <a href="/stylesheet/modifier">Changer de style</a>
+  </p>
+  {% if stats.by_style is defined and stats.by_style | length > 0 %}
+    <p>Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:</p>
+    <table>
+      <tr>
+        <th>Feuille de style</th>
+        <th>Nombre de comptes</th>
+        <th>Actifs</th>
+      </tr>
+      {% for style in stats.by_style %}
+        <tr>
+          <td class="stat">
+            {{ (style["stylesheet"] | default("Feuille de style par défaut")) | replace("/stylesheets/contrib/", "") }}
+          </td>
+          <td>
+            <div class="stat misc" style="width: {{ ((width_stats * style["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ style["cnt"] }}</div>
+          </td>
+          <td>{{ ((100.0 * style["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    Aucune feuille de style CSS autre que celle par défaut
+  {% endif %}
+
+  <h2 id="stats_karma">Karma des utilisatrices et utilisateurs</h2>
+  <p>Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:</p>
+  <table>
+    <tr>
+      <th>Karma</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+    </tr>
+    {% set kbase = stats.karma_base | default(2) %}
+    {% for karma in stats.by_karma %}
+      <tr>
+        <td class="stat">
+          {% if karma["sign"] == -1 %}
+            ]{{ (-(kbase ** (karma["k"] + 1))) | int }},{{ (-(kbase ** karma["k"])) | int }}]
+          {% elif karma["sign"] == 1 %}
+            [{{ (kbase ** karma["k"]) | int }},{{ (kbase ** (karma["k"] + 1)) | int }}[
+          {% else %}
+            0
+          {% endif %}
+        </td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * karma["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ karma["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * karma["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_anciennete">Ancienneté des comptes</h2>
+  <p>Sur {{ pluralize(stats.nb_recently_seen_accounts, "compte utilisé", "comptes utilisés") }} sur le site au cours des trois derniers mois&nbsp;:</p>
+  <table>
+    <tr>
+      <th>Année</th>
+      <th>Nombre de comptes</th>
+      <th>Actifs</th>
+    </tr>
+    {% for year in stats.by_year %}
+      <tr>
+        <td class="stat">{{ year["year"] }}</td>
+        <td>
+          <div class="stat misc" style="width: {{ ((width_stats * year["cnt"] / maxval) | int) if maxval > 0 else 0 }}px;">{{ year["cnt"] }}</div>
+        </td>
+        <td>{{ ((100.0 * year["cnt"] / maxval) | round | int) if maxval > 0 else 0 }}%</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2 id="stats_state">Statut des comptes</h2>
+  <p>Statut des comptes par tranche de {{ stats.slot_size }}</p>
+  {% set translate_account = {"accountrecent": "récemment utilisé", "accountinactive": "fermé", "accountrecentinactive": "fermé récemment utilisé", "account": "autre", "accountpurged": "purgé"} %}
+  <table>
+    <tr>
+      <th>Tranche</th>
+      <th>Statut du compte</th>
+      <th>Nombre de comptes</th>
+    </tr>
+    {% set ns = namespace(oldslot='', remaining=stats.slot_size, slice_parity='slice_even') %}
+    {% for slot in stats.by_state %}
+      {% if ns.oldslot != '' and slot["slot"] != ns.oldslot %}
+        {% set c = "purged" %}
+        {% set cnt = ns.remaining %}
+        {% set ns.remaining = stats.slot_size %}
+        <tr class="{{ ns.slice_parity }}">
+          <td class="stat"></td>
+          <td>
+            <div class="stat stats100px account{{ c }}">{{ translate_account["account" ~ c] }}</div>
+          </td>
+          <td>
+            <div class="stat account{{ c }}" style="width: {{ (width_stats * cnt / stats.slot_size) | int }}px;">{{ cnt }}</div>
+          </td>
+        </tr>
+        {% set ns.slice_parity = "slice_odd" if ns.slice_parity == "slice_even" else "slice_even" %}
+      {% endif %}
+
+      <tr class="{{ ns.slice_parity }}">
+        <td class="stat">
+          {% if slot["slot"] != ns.oldslot %}{% set ns.oldslot = slot["slot"] %}{{ ns.oldslot }}{% endif %}
+        </td>
+        {% set c = ("recent" if slot["recent"] == 1 else "") ~ ("inactive" if slot["inactive"] == 1 else "") %}
+        {% set cnt = slot["cnt"] %}
+        {% set ns.remaining = ns.remaining - cnt %}
+        <td>
+          <div class="stat stats100px account{{ c }}">{{ translate_account["account" ~ c] }}</div>
+        </td>
+        <td>
+          <div class="stat account{{ c }}" style="width: {{ (width_stats * cnt / stats.slot_size) | int }}px;">{{ cnt }}</div>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</main>
+{% endblock %}

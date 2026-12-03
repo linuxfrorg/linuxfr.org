@@ -1,0 +1,16 @@
+<div id="redaction_box" class="box">
+  <h1>
+    <a href="/redaction">Rédaction</a>
+  </h1>
+  <ul>
+    {% for news in redaction_drafts | default(drafts | default([])) %}
+      <li>
+        {% if news.node is defined and news.node and news.node.board_status is defined and news.node.board_status == 'new_board' %}
+          <img src="/images/icones/chat.svg" alt="Nouveaux !" title="Il y a de l’activité sur cette dépêche" width="16px" />
+        {% endif %}
+        <a href="/redaction/news/{{ news.slug | default(news.cached_slug | default(news.id)) }}">{{ news.title }}</a>
+      </li>
+    {% endfor %}
+    <li><a href="/redaction#news">(…)</a></li>
+  </ul>
+</div>

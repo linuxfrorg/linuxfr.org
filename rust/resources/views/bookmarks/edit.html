@@ -1,0 +1,26 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Éditer un lien - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set owner_slug = bookmark.owner.slug | default(bookmark.owner.cached_slug | default(bookmark.owner.id)) -%}
+{%- set bm_slug = bookmark.slug | default(bookmark.cached_slug | default(bookmark.id)) -%}
+<main id="contents" role="main">
+  <h1>Éditer un lien</h1>
+
+  {% if preview_mode is defined and preview_mode and (bookmark.valid is not defined or bookmark.valid) %}
+    {% with preview = bookmark %}{% include "bookmarks._preview" %}{% endwith %}
+  {% endif %}
+
+  <h2>Édition</h2>
+  <form action="/users/{{ owner_slug }}/liens/{{ bm_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "bookmarks._form" %}
+  </form>
+
+  <h2>Modération</h2>
+  {{ button_to("Supprimer", "/users/" ~ owner_slug ~ "/liens/" ~ bm_slug, method="delete", confirm="Confirmez‑vous vouloir supprimer ce lien ?", class="delete_button") }}
+</main>
+{% endblock %}

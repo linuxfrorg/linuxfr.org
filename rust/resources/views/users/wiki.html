@@ -1,0 +1,26 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les participations de {{ user.name }} au wiki - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% include "users._recent" %}
+  {% include "users._nodes" %}
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Les participations de {{ user.name }} au wiki</h1>
+  {% include "shared._pagination" %}
+  <ul class="changes">
+    {% for v in versions %}
+      {% set wp_slug = v.wiki_page.slug | default(v.wiki_page.cached_slug | default(v.wiki_page.id)) %}
+      <li>
+        {{ v.created_at | date(format='%d %B %Y') }} -
+        <a href="/wiki/{{ wp_slug }}">{{ v.wiki_page.title }}</a>
+        <a href="/wiki/{{ wp_slug }}/revisions/{{ v.version }}">(révision&nbsp;{{ v.version }}, par {{ v.user.name if (v.user is defined and v.user) else '' }})</a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "shared._pagination" %}
+</main>
+{% endblock %}

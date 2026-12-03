@@ -1,0 +1,5 @@
+{% from "shared._macros" import pluralize %}
+<li id="link_{{ link.id }}" class="link" lang="{{ link.lang }}"{% if link.persisted is defined and link.persisted %} data-url="/redaction/links/{{ link.id }}/edit"{% endif %}>
+  <a data-hit="{{ link.id }}" title="{{ link.url }}" hreflang="{{ link.lang }}" class="hit_counter" href="{{ link.url }}">{{ link.title }}</a>
+  ({{ pluralize(link.nb_clicks, 'clic') }})
+</li>

@@ -1,0 +1,89 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize, translate_content_type %}
+
+{% block title %}Statistiques sur l’utilisateur Collectif - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur l’utilisateur Collectif</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <p>L’utilisateur <a href="/users/collectif">Collectif</a> est un compte particulier auquel peuvent être attribués les contenus rédigés collaborativement.</p>
+
+    <h2>Sommaire</h2>
+    <ul>
+      <li><a href="#contenus_type">contenus par type</a></li>
+      <li><a href="#contenus_annee">contenus par an</a></li>
+      <li><a href="#commentaires_type">commentaires par type</a></li>
+      <li><a href="#tags_type">étiquettes par type</a></li>
+      <li><a href="#tags_annee">étiquettes par an</a></li>
+    </ul>
+
+    {% if stats.contents_per_type["Total"] | default(0) > 1 %}
+      <h2 id="contenus_type">Répartition par type des {{ stats.contents_per_type["Total"] }}&nbsp;contenus attribués à Collectif</h2>
+    {% else %}
+      <h2 id="contenus_type">Répartition par type des contenus attribués à Collectif</h2>
+    {% endif %}
+    <ul>
+      {% if stats.contents_per_type["News"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["News"], "dépêche") }}</li>
+      {% endif %}
+      {% if stats.contents_per_type["Diary"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["Diary"], "journal", "journaux") }}</li>
+      {% endif %}
+      {% if stats.contents_per_type["Post"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["Post"], "entrée") }} de forums</li>
+      {% endif %}
+      {% if stats.contents_per_type["Tracker"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["Tracker"], "entrée") }} dans le système de suivi</li>
+      {% endif %}
+      {% if stats.contents_per_type["Poll"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["Poll"], "sondage") }}</li>
+      {% endif %}
+      {% if stats.contents_per_type["WikiPage"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["WikiPage"], "page") }} de wiki</li>
+      {% endif %}
+      {% if stats.contents_per_type["Bookmark"] | default(0) > 0 %}
+        <li>{{ pluralize(stats.contents_per_type["Bookmark"], "lien") }}</li>
+      {% endif %}
+    </ul>
+
+    {% if stats.contents_per_type["Total"] | default(0) > 1 %}
+      <h2 id="contenus_annee">Répartition annuelle des {{ stats.contents_per_type["Total"] }}&nbsp;contenus attribués à Collectif</h2>
+    {% else %}
+      <h2 id="contenus_annee">Répartition annuelle des contenus attribués à Collectif</h2>
+    {% endif %}
+
+    <table>
+      {% set maxval = stats.contents_per_year_max | default(1) %}
+      <tr>
+        <th>Année</th>
+        <th>Type</th>
+        <th>Contenus publiés</th>
+      </tr>
+      {% for year, content in stats.contents_per_year | items %}
+        {% for type, cnt in content | items %}
+          <tr>
+            {% if loop.first %}
+              <td class="stat" rowspan="{{ content | length }}">{{ year }}</td>
+            {% endif %}
+            <td>
+              <div class="stat stats100px content{{ type | lower }}">{{ translate_content_type(type) }}</div>
+            </td>
+            <td>
+              <div class="stat content{{ type | lower }}" style="width: {{ ((width_stats * cnt / maxval) | int) if maxval > 0 else 0 }}px;">{{ cnt }}</div>
+            </td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+  </div>
+</main>
+{% endblock %}

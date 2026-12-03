@@ -1,0 +1,27 @@
+<div id="topbar">
+  {% if show_backlink is defined and show_backlink %}
+    <div class="backlink">
+      <a href="/redaction"><img src="/images/feather-icons/dist/icons/arrow-left.svg" alt="Retour à l’espace de rédaction" /></a>
+    </div>
+  {% endif %}
+  {% if news.versions is defined and news.versions | length > 0 %}
+    <div class="lastmodifications">
+      {% set revision = news.versions[0] %}
+      <div class="revision-table">
+        <div class="revision-cell">
+          {{ revision.version }}
+        </div>
+      </div>
+      <p>
+        dernière modification
+        <br />
+        <span class="revision-date">
+          le&nbsp;{{ revision.created_at | date(format='%d %B %Y à %H:%M:%S') }}
+        </span>
+      </p>
+    </div>
+  {% endif %}
+  {% with attendees = news.attendees | default([]), enable_reassign = false %}
+    {% include "redaction.news._attendees" %}
+  {% endwith %}
+</div>

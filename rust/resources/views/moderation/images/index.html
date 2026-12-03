@@ -1,0 +1,27 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Images externes les plus récentes - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Images externes les plus récentes</h1>
+
+{% if images is defined and images | length > 0 %}
+  <p>Images externes les plus récentes</p>
+  <ul>
+    {% for image in images %}
+      <li class="image">
+        {% if image.blocked %}
+          <pre>{{ image.link | safe }}</pre>
+          ⛔ Bloquée
+        {% else %}
+          {{ image.html | default(image.to_html | default('')) | safe }}
+          {{ button_to("Bloquer", "/moderation/images/" ~ image.encoded_link, method="delete", confirm="Confirmez‑vous vouloir bloquer cette image ?") }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>Aucune image externe actuellement</p>
+{% endif %}
+{% endblock %}

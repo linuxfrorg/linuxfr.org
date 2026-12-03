@@ -1,0 +1,12 @@
+{% from "shared._macros" import mini_avatar_img %}
+{% set record = preview %}
+{% set article_title %}<a class="topic" href="/liens">Lien</a> <a href="#">{{ preview.spellchecked_title | default(preview.title) | safe }}</a>{% endset %}
+{% set article_image %}{{ mini_avatar_img(preview.node.user if (preview.node is defined and preview.node and preview.node.user is defined) else current_user | default(none), current_account | default(none)) }}{% endset %}
+{% set article_body %}
+  <ul>
+    <li class="link" lang="{{ preview.lang }}"><a hreflang="{{ preview.lang }}" href="{{ preview.link }}">{{ preview.link }}</a></li>
+  </ul>
+{% endset %}
+{% with preview_mode = true %}
+  {% include "nodes._content" %}
+{% endwith %}

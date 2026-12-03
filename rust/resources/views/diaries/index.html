@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les journaux - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des journaux" href="/journaux.atom" />
+{% endblock %}
+
+{% block content %}
+<h1>Les journaux</h1>
+{% set section_feeds = [{"href": "/journaux.atom", "title": "Flux Atom des journaux"}] %}
+{% if current_account is defined and current_account %}
+  {% set new_content_link %}<a href="/journaux/nouveau">Écrire un journal</a>{% endset %}
+{% endif %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

@@ -1,0 +1,9 @@
+<div class="order_navbar">
+  Trier par&nbsp;:
+  <ul>
+    <li>{% if order == 'created_at' %}date{% else %}<a href="?order=created_at">date</a>{% endif %}</li>
+    <li>{% if order == 'score' %}note{% else %}<a href="?order=score">note</a>{% endif %}</li>
+    <li>{% if order == 'interest' %}intérêt{% else %}<a href="?order=interest">intérêt</a>{% endif %}</li>
+    <li>{% if order == 'last_commented_at' %}dernier commentaire{% else %}<a href="?order=last_commented_at">dernier commentaire</a>{% endif %}</li>
+  </ul>
+</div>

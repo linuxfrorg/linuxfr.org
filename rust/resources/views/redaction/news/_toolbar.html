@@ -1,0 +1,14 @@
+{% if news is defined and news %}
+  <div id="toolbar-toc" class="popup-event" data-popup-id="toolbar-toc" data-popup-listner-ids="overlay toolbar-hide-toc-button toolbar-show-toc-button">
+    {% if news.second_part_toc is defined and news.second_part_toc and (news.second_part_toc | length) > 0 %}
+      <div class="second_part_toc">
+        {{ news.second_part_toc | safe }}
+      </div>
+    {% else %}
+      <p>Un sommaire sera automatiquement créé quand le texte sera assez grand.</p>
+    {% endif %}
+  </div>
+{% endif %}
+<img src="/images/icones/toc.svg" id="toolbar-show-toc-button" class="button popup-event" data-popup-id="toolbar-toc" alt="Sommaire" title="Sommaire" />
+<img src="/images/icones/slight_x.svg" id="toolbar-hide-toc-button" class="button popup-event" data-popup-id="toolbar-toc" alt="Sommaire" title="Sommaire" />
+<img src="/images/icones/right_sidebar.svg" class="button popup-event" data-popup-id="toolpanel" data-popup-shown="true" alt="Afficher les détails" title="Afficher les détails" />

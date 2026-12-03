@@ -1,0 +1,11 @@
+{% extends "layouts.application" %}
+
+{% block title %}Nouvelle catégorie - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Nouvelle catégorie</h1>
+<form action="/admin/categories" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "admin.categories._form" %}
+</form>
+{% endblock %}

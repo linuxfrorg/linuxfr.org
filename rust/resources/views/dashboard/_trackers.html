@@ -1,0 +1,41 @@
+<h2>
+  Vos dernières entrées dans le suivi
+</h2>
+{% if trackers | length == 0 %}
+  <p>
+    Vous n’avez posté aucune entrée dans le suivi.
+  </p>
+{% else %}
+  <div class="table_container">
+    <table id="my_trackers">
+      <tr>
+        <th class="left">Catégorie</th>
+        <th class="left">Sujet</th>
+        <th class="left">Date</th>
+        <th class="left">État</th>
+        <th class="number">Note</th>
+        <th class="number"><abbr title="Nombre de commentaires">Comm.</abbr></th>
+        <th class="left">Dernier commentaire</th>
+      </tr>
+      {% for node in trackers %}
+        {% set tracker = node.content if (node.content is defined and node.content) else node %}
+        {% set answer = node.latest_answer if (node.latest_answer is defined) else none %}
+        {% set trk_slug = tracker.slug | default(tracker.cached_slug | default(tracker.id)) %}
+        <tr class="{{ tracker.state }}">
+          <td>{{ tracker.category.title }}</td>
+          <td><a href="/suivi/{{ trk_slug }}">{{ tracker.title }}</a></td>
+          <td class="date">{{ tracker.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+          <td>{{ tracker.state_name }}</td>
+          <td class="number">{{ node.score }}</td>
+          <td class="number">
+            {% if answer and not (answer.read_by_current | default(true)) %}
+              <img src="/images/icones/comment.png" alt="Nouveaux commentaires !" class="thread-new-comments" />
+            {% endif %}
+            {{ node.comments_count | default(node.comments | length if node.comments is defined else 0) }}
+          </td>
+          <td class="date">{{ answer.created_at | date(format='%d %B %Y à %H:%M') if answer else " " }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endif %}

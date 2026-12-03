@@ -1,0 +1,15 @@
+{% extends "layouts.application" %}
+
+{% block title %}Administration - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Administration</h1>
+<ul>
+  <li>Environnement&nbsp;: {{ env | default('') }}</li>
+  <li>Rails root&nbsp;: {{ root_path | default('') }}</li>
+  <li>Révision Git&nbsp;: {{ git_revision | default('') }}</li>
+  <li>PID&nbsp;: {{ pid | default('') }}</li>
+  <li>Connexion Redis&nbsp;: {{ redis_info | default('') }}</li>
+  <li>Connexion MySQL&nbsp;: {{ db_info | default('') }}</li>
+</ul>
+{% endblock %}

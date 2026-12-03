@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les sondages - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des sondages" href="/sondages.atom" />
+{% endblock %}
+
+{% block content %}
+<h1>Les sondages</h1>
+{% set section_feeds = [{"href": "/sondages.atom", "title": "Flux Atom des sondages"}] %}
+{% if current_account is defined and current_account %}
+  {% set new_content_link %}<a href="/sondages/nouveau">Proposer un sondage</a>{% endset %}
+{% endif %}
+{% set items = polls %}
+{% include "shared._paginated_section" %}
+{% endblock %}

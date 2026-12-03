@@ -1,0 +1,103 @@
+{% from "shared._macros" import cc_url, pluralize %}
+<div class="tab-header-container">
+  <div class="tab" data-tab-content-id="tab-chat" data-show-content="true">
+    Discussions
+  </div>
+  <div class="tab" data-tab-content-id="tab-details">
+    Détails
+  </div>
+  <div class="tab" data-tab-content-id="tab-history">
+    Historique
+  </div>
+  <div class="tab" data-tab-content-id="tab-help">
+    Aide
+  </div>
+</div>
+
+<div class="tab-content-container">
+  <div id="tab-chat" class="tab-content" data-show-content="true">
+    {% if is_moderation is defined and is_moderation %}
+      {% include "moderation.news._vote" %}
+      <div>
+        <hr />
+      </div>
+    {% endif %}
+    {% with box = false %}
+      {% include "boards._large" %}
+    {% endwith %}
+  </div>
+  <div id="tab-details" class="tab-content">
+    <p>
+      Titre&nbsp;:
+      {{ news.title }}
+    </p>
+    <p>
+      Rédaction&nbsp;:
+      {% if news.node is defined and news.node and news.node.cc_licensed %}
+        collective
+      {% endif %}
+    </p>
+    <p>
+      Licence&nbsp;:
+      {% if news.node is defined and news.node and news.node.cc_licensed %}
+        <a rel="license" href="{{ cc_url(news) }}">CC&nbsp;By‑SA</a>
+      {% endif %}
+    </p>
+    <p>
+      Catégorie&nbsp;:
+      <a href="/sections/{{ news.section.slug | default(news.section.cached_slug | default(news.section.id)) }}">{{ news.section.title }}</a>
+    </p>
+    {% if news.urgent is defined and news.urgent %}
+      <p class="urgent">
+        <b>Dépêche urgente !</b>
+      </p>
+    {% endif %}
+    <hr />
+    {% set nb_ed = (news.nb_editors | default(0) | int) + 1 %}
+    {% set nb_ver = news.versions | length if (news.versions is defined) else (news.versions_count | default(0)) %}
+    {% set nb_para = news.paragraphs | length if (news.paragraphs is defined) else (news.paragraphs_count | default(0)) %}
+    <div id="news_statistics">
+      <p>
+        {{ pluralize(nb_ed, "participant") }}
+      </p>
+      <p>
+        {{ pluralize(nb_ver, "révision") }}
+      </p>
+      <p>
+        {{ pluralize(news_stats.sentences | default(0) if news_stats is defined else 0, "phrase") }}
+      </p>
+      <p>
+        {{ pluralize(news_stats.words | default(0) if news_stats is defined else 0, "mot") }}
+      </p>
+      <p>
+        {{ pluralize(nb_para, "paragraphe") }}
+      </p>
+      <p>
+        {{ pluralize(news_stats.chars | default(0) if news_stats is defined else 0, "caractère") }}
+      </p>
+    </div>
+    <hr />
+    <p>Participants</p>
+    {% with attendees = news.attendees | default([]) %}
+      {% include "redaction.news._attendees" %}
+    {% endwith %}
+  </div>
+  <div id="tab-history" class="tab-content">
+    {% include "redaction.news._editions" %}
+  </div>
+  <div id="tab-help" class="tab-content">
+    {% if is_moderation is defined and is_moderation %}
+      <p>Pour ajouter une note des modérateurs, commencez simplement une ligne par «&nbsp;<code>N. D. M.&nbsp;:</code>&nbsp;».</p>
+      <p>
+        L’icône
+        <img src="/images/icones/edit-cut.png" alt="Suggestion de découpe" />
+        sert à suggérer où découper entre les première et seconde parties de la dépêche.
+      </p>
+    {% endif %}
+    {% include "redaction.news._wiki_help" %}
+  </div>
+</div>
+
+<div class="popup-event" data-popup-id="toolpanel">
+  <img src="/images/icones/arrow-right.svg" alt="Afficher les détails" title="Afficher les détails" />
+</div>

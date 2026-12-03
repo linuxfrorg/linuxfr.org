@@ -1,0 +1,28 @@
+{% from "shared._macros" import button_to, user_path %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+<div class="attendees">
+  {% for a in attendees %}
+    <div class="attendee">
+      <a href="{{ user_path(a) }}">
+        <img src="{{ a.avatar_url }}" alt="{{ a.name }}" title="{{ a.name }}" />
+        {% if enable_reassign is defined and enable_reassign and current_account is defined and current_account and (current_account.can_reassign | default(false)) %}
+          {{ button_to("Réattribuer", "/redaction/news/" ~ news_slug ~ "/reassign?user_id=" ~ a.id, class="reassign_news", title="Réattribuer la paternité de cette dépêche") }}
+        {% endif %}
+      </a>
+      <span class="attendee-name">
+        {{ a.name }}
+      </span>
+    </div>
+  {% endfor %}
+  {% if enable_reassign is defined and enable_reassign and current_account is defined and current_account and (current_account.can_reassign | default(false)) %}
+    <div class="attendee">
+      <a href="/users/anonyme">
+        <img src="/images/collectif.png" alt="Collectif" title="Collectif" />
+        {{ button_to("Réattribuer", "/redaction/news/" ~ news_slug ~ "/reassign?user_id=" ~ (collective_user_id | default(1)), class="reassign_news", title="Réattribuer la paternité de cette dépêche") }}
+      </a>
+      <span class="attendee-name">
+        Collectif
+      </span>
+    </div>
+  {% endif %}
+</div>

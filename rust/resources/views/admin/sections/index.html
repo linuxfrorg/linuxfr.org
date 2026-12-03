@@ -1,0 +1,35 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les sections - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les sections</h1>
+
+<p><a href="/admin/sections/new">Créer une section</a></p>
+
+{% if sections | length == 0 %}
+  <p>Aucune section</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Image</th>
+      <th>État</th>
+      <th>Actions</th>
+    </tr>
+    {% for section in sections %}
+      {% set sec_slug = section.slug | default(section.cached_slug | default(section.id)) %}
+      <tr>
+        <td><a href="/sections/{{ sec_slug }}">{{ section.title }}</a></td>
+        <td><img src="{{ section.image }}" alt="{{ section.title }}" /></td>
+        <td>{{ "publiée" if section.state == "published" else "archivée" }}</td>
+        <td>
+          <a href="/admin/sections/{{ sec_slug }}/edit">Modifier</a>
+          {{ button_to("Archiver", "/admin/sections/" ~ sec_slug, method="delete", confirm="Archiver la section ?", class="delete_button") }}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

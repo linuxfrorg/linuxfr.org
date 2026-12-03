@@ -1,0 +1,23 @@
+{% autoescape false %}{%- set base_url = public_url | default('https://linuxfr.org') -%}
+Bienvenue sur LinuxFr.org {{ resource.login }} !
+
+{% if resource.password is defined and resource.password %}
+Le mot de passe aléatoirement généré est : {{ resource.password }}
+
+Nous vous conseillons de remplacer ce mot de passe à votre première connexion.
+Les mots de passe que vous définirez ne seront jamais transmis par courriel.
+{% else %}
+Un mot de passe généré aléatoirement vous a été envoyé lors d’un précédent
+courriel. En cas de problème, vous pouvez demander l’envoi d’un nouveau mot
+de passe via :
+{{ base_url }}/compte/password/new
+{% endif %}
+
+Vous devez confirmer la création de votre compte en suivant ce lien :
+
+{{ base_url }}/compte/confirmation?confirmation_token={{ token }}
+
+Avoir un compte sur le site vous donne accès à certaines fonctionnalités
+supplémentaires facilitant la lecture. N’hésitez pas à lire
+https://linuxfr.org/wiki/decouvrir-linuxfr pour en savoir plus.
+{% endautoescape %}

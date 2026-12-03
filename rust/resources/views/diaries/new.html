@@ -1,0 +1,24 @@
+{% extends "layouts.application" %}
+
+{% block title %}Écrire un journal - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Écrire un journal</h1>
+
+  <p>
+    Des <a href="/regles_de_moderation">règles de modération</a> sont applicables aux journaux (et au reste du site).
+  </p>
+
+  {% if preview_mode is defined and preview_mode and (diary.valid is not defined or diary.valid) %}
+    {% with preview = diary %}{% include "diaries._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/journaux" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {% include "diaries._form" %}
+  </form>
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

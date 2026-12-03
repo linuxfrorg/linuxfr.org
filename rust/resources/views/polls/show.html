@@ -1,0 +1,29 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ poll.title }} - LinuxFr.org{% endblock %}
+{% block author %}{% if poll.node is defined and poll.node and poll.node.user is defined and poll.node.user %}{{ poll.node.user.name }}{% endif %}{% endblock %}
+{% block description %}{{ poll.title }}{% endblock %}
+{% block keywords %}{% if poll.node is defined and poll.node and poll.node.popular_tags is defined %}{% for t in poll.node.popular_tags %}{% if not loop.first %}, {% endif %}{{ t.name }}{% endfor %}{% endif %}{% endblock %}
+{% block dont_index %}{% if dont_index is defined and dont_index %}1{% elif poll.node is defined and poll.node and poll.node.score | default(0) < 0 %}1{% endif %}{% endblock %}
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des commentaires sur «&nbsp;{{ poll.title }}&nbsp;»" href="/nodes/{{ poll.node.id }}/comments.atom" />
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  {% with is_current_page = true %}
+    {% include "polls._poll" %}
+  {% endwith %}
+
+  <article class="poll-notice">
+    La liste des options proposées est volontairement limitée&nbsp;: tout l’intérêt (ou son absence) de ce type de sondage réside dans le fait de forcer les participants à faire un choix.
+    Les réponses multiples sont interdites pour les mêmes raisons.
+    Il est donc inutile de se plaindre au sujet du faible nombre de réponses proposées ou de l’impossibilité de choisir plusieurs réponses.
+    76,78 % des personnes sondées estiment que ces sondages sont ineptes.
+  </article>
+
+  {% with node = poll.node %}
+    {% include "nodes._node" %}
+  {% endwith %}
+</main>
+{% endblock %}

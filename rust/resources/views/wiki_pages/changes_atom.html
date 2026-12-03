@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set root_url = base_url ~ '/wiki' -%}
+<feed xml:lang="fr_FR" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:linuxfr.org,2005:/wiki/modifications</id>
+  <link rel="alternate" type="text/html" href="{{ root_url }}"/>
+  <link rel="self" type="application/atom+xml" href="{{ root_url }}/modifications.atom"/>
+  <title>LinuxFr.org&nbsp;: les derniers changements dans le wiki</title>
+  <updated>{{ versions[0].created_at if (versions is defined and versions | length > 0) else '' }}</updated>
+  <icon>/favicon.png</icon>
+  <rights>Licence CC&nbsp;By‑SA http://creativecommons.org/licenses/by-sa/4.0/deed.fr</rights>
+  {%- for v in versions %}
+    {%- set wp_slug = v.wiki_page.slug | default(v.wiki_page.cached_slug | default(v.wiki_page.id)) -%}
+    {%- set entry_html -%}
+<a href="/wiki/{{ wp_slug }}/revisions/{{ v.version }}">Afficher les différences</a>
+    {%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:WikiVersion/{{ v.id }}</id>
+    <published>{{ v.created_at | default('') }}</published>
+    <updated>{{ v.updated_at | default(v.created_at | default('')) }}</updated>
+    <link rel="alternate" type="text/html" href="{{ base_url }}/wiki/{{ wp_slug }}"/>
+    <title>{{ v.wiki_page.title }} (révision {{ v.version }})</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ v.user.name if (v.user is defined and v.user) else '' }}</name>
+    </author>
+  </entry>
+  {%- endfor %}
+</feed>

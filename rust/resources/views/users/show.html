@@ -1,0 +1,26 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "contenu") }} de type dépêche ou journal - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom de {{ user.name }}" href="/users/{{ user.slug | default(user.cached_slug | default(user.id)) }}.atom" />
+{% endblock %}
+
+{% block links %}
+{% if user.mastodon_url is defined and user.mastodon_url and (user.account is defined and user.account and (user.account.karma | default(0) | int) > 0) %}
+<link rel="me" href="{{ user.mastodon_url }}" />
+{% endif %}
+{% endblock %}
+
+{% block column %}
+  {% include "users._recent" %}
+  {% include "users._nodes" %}
+{% endblock %}
+
+{% block content %}
+<h1>{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "contenu") }} de type dépêche ou journal</h1>
+{% set section_feeds = [{"href": "/users/" ~ (user.slug | default(user.cached_slug | default(user.id))) ~ ".atom", "title": "Flux Atom de " ~ user.name}] %}
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

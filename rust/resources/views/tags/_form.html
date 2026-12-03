@@ -1,0 +1,5 @@
+<form action="/nodes/{{ node.id }}/tags" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <input type="text" name="tags" id="tags" class="autocomplete" data-url="/tags/autocomplete" />
+  <input type="submit" name="commit" value="Étiqueter" />
+</form>

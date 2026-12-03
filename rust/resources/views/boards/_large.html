@@ -1,0 +1,24 @@
+{%- set obj_type = form.object_type if (form is defined and form and form.object_type is defined) else (board_object_type | default('')) -%}
+{%- set obj_id = form.object_id if (form is defined and form and form.object_id is defined) else (board_object_id | default('')) -%}
+<div class="board" data-chan="{{ board_chan | default('') }}">
+  <div class="inbox-container">
+    <div class="inbox large">
+      {% with is_large = true %}
+        {% for board in boards | reverse %}
+          {% include "boards._board" %}
+        {% endfor %}
+      {% endwith %}
+    </div>
+  </div>
+  {% if current_account is defined and current_account and (current_account.can_post_on_board | default(true)) %}
+    <form class="chat" action="/board" accept-charset="UTF-8" method="post">
+      {{ csrf_field() | safe }}
+      <input type="hidden" value="{{ obj_type }}" name="board[object_type]" id="board_object_type" />
+      <input type="hidden" value="{{ obj_id }}" name="board[object_id]" id="board_object_id" />
+      <div>
+        <input type="text" value="" placeholder="Écrire un message…" autocomplete="off" required="required" spellcheck="true" name="board[message]" id="board_message" />
+        <button class="submit"></button>
+      </div>
+    </form>
+  {% endif %}
+</div>

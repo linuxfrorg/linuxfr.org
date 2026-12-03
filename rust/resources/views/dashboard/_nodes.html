@@ -1,0 +1,53 @@
+{% from "shared._macros" import content_path, translate_content_type, user_path %}
+<h2>
+  Vos derniers contenus publiés
+</h2>
+{% if contents | length == 0 %}
+  <p>
+    Vous n’avez aucun contenu publié.
+  </p>
+{% else %}
+  <p>
+    Ce tableau de bord vous montre vos 10 contenus les plus récemment publiés.
+    <br />
+    Pour retrouver tous vos contenus, visitez votre profil&nbsp;: <a href="{{ user_path(current_account.user) }}">{{ current_account.login }}</a>.
+  </p>
+  <div class="table_container">
+    <table id="my_published">
+      <tr>
+        <th class="left">Type</th>
+        <th class="left">Section / Forum</th>
+        <th class="left">Sujet</th>
+        <th class="left">Date</th>
+        <th class="number">Note</th>
+        <th class="number"><abbr title="Nombre de commentaires">Comm.</abbr></th>
+        <th class="left">Dernier commentaire</th>
+      </tr>
+      {% for node in contents %}
+        {% set ctype = node.content_type | lower %}
+        <tr>
+          <td>{{ translate_content_type(node.content_type) }}</td>
+          <td>
+            {% if ctype == 'news' and node.content.section is defined %}
+              {{ node.content.section.title }}
+            {% elif ctype == 'post' and node.content.forum is defined %}
+              {{ node.content.forum.title }}
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ content_path(node.content) }}">{{ node.content.title }}</a>
+          </td>
+          <td class="date">{{ node.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+          <td class="number">{{ node.score }}</td>
+          <td class="number">
+            {% if node.read_status is defined and (node.read_status is number or node.read_status == 'new_comments') %}
+              <img src="/images/icones/comment.png" alt="Nouveaux commentaires !" class="thread-new-comments" />
+            {% endif %}
+            {{ node.comments_count }}
+          </td>
+          <td class="date">{{ node.latest_answer.created_at | date(format='%d %B %Y à %H:%M') if (node.latest_answer is defined and node.latest_answer) else " " }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endif %}

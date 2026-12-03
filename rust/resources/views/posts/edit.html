@@ -1,0 +1,29 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Éditer un message - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set forum_slug = forum.slug | default(forum.cached_slug | default(forum.id)) -%}
+{%- set post_slug = post.slug | default(post.cached_slug | default(post.id)) -%}
+<main id="contents" role="main">
+  <h1>Éditer un message</h1>
+
+  {% if preview_mode is defined and preview_mode and (post.valid is not defined or post.valid) %}
+    {% with preview = post %}{% include "posts._preview" %}{% endwith %}
+  {% endif %}
+
+  <h2>Édition</h2>
+  <form action="/forums/{{ forum_slug }}/posts/{{ post_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "posts._form" %}
+  </form>
+
+  {% if current_account is defined and current_account and (post.can_destroy | default(current_account.can_destroy | default(false))) %}
+    {{ button_to("Supprimer", "/forums/" ~ forum_slug ~ "/posts/" ~ post_slug, method="delete", confirm="Confirmez‑vous vouloir supprimer ce message ?", class="delete_button") }}
+  {% endif %}
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

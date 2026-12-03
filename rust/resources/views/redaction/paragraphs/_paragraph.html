@@ -1,0 +1,10 @@
+<div id="paragraph_{{ paragraph.id }}" class="paragraph {{ paragraph.part }}" data-url="/redaction/paragraphs/{{ paragraph.id }}/edit">
+  {{ paragraph.body | default('') | safe }}
+  <div class="actions">
+    {% if paragraph.locked_by_user is defined and paragraph.locked_by_user and (not (current_account is defined and current_account) or paragraph.locked_by_user.id != current_account.user_id) %}
+      {% set u = paragraph.locked_by_user %}
+      <img class="editing" id="editing_{{ paragraph.id }}" alt="{{ u.name }} est en train de modifier ce paragraphe" title="{{ u.name }} est en train de modifier ce paragraphe" src="{{ u.avatar_url }}" />
+    {% endif %}
+    <button class="edit">Modifier</button>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+{% if is_moderation is defined and is_moderation %}
+  {% include "moderation.news._vote" %}
+{% endif %}
+
+<h1>Sommaire</h1>
+{% if news.second_part_toc is defined and news.second_part_toc and (news.second_part_toc | length) > 0 %}
+  <div class="second_part_toc">
+    {{ news.second_part_toc | safe }}
+  </div>
+{% else %}
+  <p>Un sommaire sera automatiquement créé quand le texte sera assez grand.</p>
+{% endif %}

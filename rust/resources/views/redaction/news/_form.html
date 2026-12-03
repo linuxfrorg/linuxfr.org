@@ -1,0 +1,15 @@
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+<form action="/redaction/news/{{ news_slug }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <label for="news_section_id">Section</label>
+  <select name="news[section_id]" id="news_section_id">
+    {% for sec in (sections_published | default(sections | default([]))) %}
+      <option value="{{ sec.id }}"{% if news.section_id is defined and news.section_id == sec.id %} selected="selected"{% endif %}>{{ sec.title }}</option>
+    {% endfor %}
+  </select>
+  <label for="news_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ news.title | default('') }}" name="news[title]" id="news_title" />
+  <button class="cancel" type="button">Annuler</button>
+  <input type="submit" name="commit" value="OK" />
+</form>

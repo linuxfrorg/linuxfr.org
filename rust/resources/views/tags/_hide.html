@@ -1,0 +1,10 @@
+{% from "shared._macros" import button_to %}
+{% if current_account is defined and current_account and (tag.can_update | default(current_account.amr | default(false))) %}
+  {% if tag.public %}
+    <p>L’étiquette «&nbsp;{{ tag.name }}&nbsp;» est actuellement visible.</p>
+    {{ button_to("Cacher cette étiquette", "/tags/" ~ (tag.slug | default(tag.name)) ~ "/hide", class="delete_button") }}
+  {% else %}
+    <p>L’étiquette «&nbsp;{{ tag.name }}&nbsp;» est actuellement cachée.</p>
+    {{ button_to("Rendre à nouveau visible cette étiquette", "/tags/" ~ (tag.slug | default(tag.name)) ~ "/hide", class="ok_button") }}
+  {% endif %}
+{% endif %}

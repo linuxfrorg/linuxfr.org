@@ -1,0 +1,21 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ bookmark.title }} - LinuxFr.org{% endblock %}
+{% block author %}{% if bookmark.node is defined and bookmark.node and bookmark.node.user is defined and bookmark.node.user %}{{ bookmark.node.user.name }}{% endif %}{% endblock %}
+{% block description %}{{ bookmark.title }}{% endblock %}
+{% block keywords %}{% if bookmark.node is defined and bookmark.node and bookmark.node.popular_tags is defined %}{% for t in bookmark.node.popular_tags %}{% if not loop.first %}, {% endif %}{{ t.name }}{% endfor %}{% endif %}{% endblock %}
+{% block dont_index %}{% if dont_index is defined and dont_index %}1{% elif bookmark.node is defined and bookmark.node and bookmark.node.score | default(0) < 0 %}1{% endif %}{% endblock %}
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des commentaires sur «&nbsp;{{ bookmark.title }}&nbsp;»" href="/nodes/{{ bookmark.node.id }}/comments.atom" />
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  {% with is_current_page = true %}
+    {% include "bookmarks._bookmark" %}
+  {% endwith %}
+  {% with node = bookmark.node %}
+    {% include "nodes._node" %}
+  {% endwith %}
+</main>
+{% endblock %}

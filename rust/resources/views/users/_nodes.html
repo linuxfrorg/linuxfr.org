@@ -1,0 +1,12 @@
+{% from "shared._macros" import content_path, translate_content_type %}
+<div id="user_recent_nodes" class="box">
+  <h1>Derniers contenus</h1>
+  <ul>
+    {% for node in contents %}
+      <li class="{{ node.content_type }}">
+        <span class="content_type">{{ translate_content_type(node.content_type) }}</span>
+        <a href="{{ content_path(node.content) }}">{{ node.content.title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

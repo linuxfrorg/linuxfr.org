@@ -1,0 +1,37 @@
+{% from "shared._macros" import pluralize %}
+<div id="moderation_box" class="box">
+  <h1>
+    <a href="/moderation">Modération</a>
+  </h1>
+  {% if candidate_news is not defined or candidate_news | length == 0 %}
+    <p>Aucune dépêche à modérer</p>
+  {% else %}
+    <ul>
+      {% for news in candidate_news %}
+        <li>
+          {% if news.node is defined and news.node and news.node.board_status is defined and news.node.board_status != 'read' %}
+            <img src="/images/icones/chat.svg" alt="Nouveaux !" title="Il y a de l’activité sur cette dépêche" width="16px" />
+          {% endif %}
+          {% if not (news.node is defined and news.node and news.node.vote_by_current) and not (current_account is defined and current_account and news.node is defined and news.node and news.node.user_id == current_account.user_id) %}
+            <img src="/images/icones/bolt.svg" alt="Pas de vote" title="Tu n’as pas voté sur cette dépêche" width="16px" />
+          {% endif %}
+          {% if news.acceptable is defined and news.acceptable %}
+            <img src="/images/icones/check.svg" alt="Acceptable" title="La dépêche est acceptable" width="16px" />
+          {% elif news.refusable is defined and news.refusable %}
+            <img src="/images/icones/x_red.svg" alt="Refusable" title="La dépêche est refusable" width="15px" />
+          {% endif %}
+          {% if news.urgent is defined and news.urgent %}
+            <img src="/images/icones/warning.svg" alt="Urgent" title="La dépêche est urgente" width="16px" />
+          {% endif %}
+          <a href="/moderation/news/{{ news.slug | default(news.cached_slug | default(news.id)) }}">{{ news.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p>
+    <a href="/moderation/sondages">{{ pluralize(poll_draft_count | default(0), "sondage") }}</a>
+  </p>
+  {% with boards = moderation_boards | default(boards | default([])), box = true %}
+    {% include "boards._boards" %}
+  {% endwith %}
+</div>

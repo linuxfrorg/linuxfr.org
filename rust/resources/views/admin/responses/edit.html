@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette réponse - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier cette réponse</h1>
+<form action="/admin/reponses/{{ response.id }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.responses._form" %}
+</form>
+{% endblock %}

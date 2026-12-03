@@ -1,0 +1,28 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(poll) }}
+
+<p>
+  <label for="poll_title">Question</label>
+  <input autocomplete="off" required="required" spellcheck="true" type="text" value="{{ poll.title | default(old('poll.title', '')) }}" name="poll[title]" id="poll_title" />
+</p>
+<p>
+  <label for="poll_wiki_explanations">Texte descriptif</label>
+  <textarea spellcheck="true" class="markItUp" name="poll[wiki_explanations]" id="poll_wiki_explanations">{{ poll.wiki_explanations | default(old('poll.wiki_explanations', '')) }}</textarea>
+</p>
+<div id="form_answers">
+  <p>
+    Réponses possibles
+  </p>
+  {%- set form_answers = poll.answers if (poll.answers is defined and poll.answers) else [{}, {}, {}, {}, {}, {}] -%}
+  {% for a in form_answers %}
+    <p class="answer">
+      <input maxlength="128" size="30" type="text" value="{{ a.answer | default('') }}" name="poll[answers_attributes][{{ loop.index0 }}][answer]" id="poll_answers_attributes_{{ loop.index0 }}_answer" />
+    </p>
+    {% if a.id is defined and a.id %}
+      <input type="hidden" value="{{ a.id }}" name="poll[answers_attributes][{{ loop.index0 }}][id]" id="poll_answers_attributes_{{ loop.index0 }}_id" />
+    {% endif %}
+  {% endfor %}
+</div>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

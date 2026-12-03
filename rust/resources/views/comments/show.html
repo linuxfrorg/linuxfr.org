@@ -1,0 +1,35 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import content_path, translate_content_type, button_to %}
+
+{% block title %}{{ comment.title }} - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>{{ comment.title }}</h1>
+
+<p>
+  <a href="{{ content_path(comment.content) }}">Retourner au contenu associé ({{ translate_content_type(comment.content_type) }} : {{ comment.content.title }})</a>
+</p>
+
+{% if current_account is defined and current_account %}
+  {% if comment.can_update | default(current_account.can_update | default(false)) %}
+    <p>
+      <a href="/nodes/{{ comment.node_id }}/comments/{{ comment.id }}/modifier">Modifier ce commentaire</a>
+    </p>
+  {% endif %}
+  {% if comment.can_destroy | default(current_account.can_destroy | default(false)) %}
+    <p>
+      {{ button_to("Supprimer ce commentaire", "/nodes/" ~ comment.node_id ~ "/comments/" ~ comment.id, method="delete", confirm="Confirmez‑vous vouloir supprimer ce commentaire ?", class="delete_button") }}
+    </p>
+  {% endif %}
+{% endif %}
+
+<main id="contents" role="main">
+  <div id="comments">
+    <ul class="threads">
+      <li id="comment-{{ comment.id }}" class="{{ comment.css_class | default('comment score' ~ (comment.bound_score | default(0))) }}">
+        {% include "comments._comment" %}
+      </li>
+    </ul>
+  </div>
+</main>
+{% endblock %}

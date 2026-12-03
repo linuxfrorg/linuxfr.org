@@ -1,0 +1,4 @@
+{% autoescape false %}{% with content = tracker %}{% include "nodes._front_matter_md" %}{% endwith %}
+
+{{ tracker.wiki_body | default('') }}
+{% endautoescape %}

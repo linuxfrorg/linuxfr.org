@@ -1,0 +1,27 @@
+<h2>
+  Vos dépêches en attente de modération
+</h2>
+{% if candidates | length == 0 %}
+  Vous n’avez aucune dépêche en cours de modération.
+{% else %}
+  <div class="table_container">
+    <table id="my_candidates">
+      <tr>
+        <th class="left">Section</th>
+        <th class="left">Sujet</th>
+        <th class="left">Date de soumission</th>
+      </tr>
+      {% for news in candidates %}
+        <tr>
+          <td>{{ news.section.title }}</td>
+          {% if current_account is defined and current_account and current_account.amr %}
+            <td><a href="/moderation/news/{{ news.slug | default(news.cached_slug | default(news.id)) }}">{{ news.title }}</a></td>
+          {% else %}
+            <td>{{ news.title }}</td>
+          {% endif %}
+          <td>{{ news.node.created_at | date(format='%d %B %Y à %H:%M') }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endif %}

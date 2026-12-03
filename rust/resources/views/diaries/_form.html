@@ -1,0 +1,28 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(diary) }}
+
+<p>
+  <label for="diary_title">Sujet du journal</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="160" size="160" type="text" value="{{ diary.title | default(old('diary.title', '')) }}" name="diary[title]" id="diary_title" />
+</p>
+<p>
+  <label for="diary_wiki_body">Journal complet</label>
+  <textarea required="required" spellcheck="true" class="markItUp" name="diary[wiki_body]" id="diary_wiki_body">{{ diary.wiki_body | default(old('diary.wiki_body', '')) }}</textarea>
+</p>
+{% if diary.new_record is not defined or diary.new_record %}
+  <p>
+    <label for="tags">Tags</label>
+    <input type="text" name="tags" id="tags" value="{{ tags_param | default(old('tags', '')) }}" class="autocomplete" data-url="/tags/autocomplete" size="100" />
+  </p>
+  <p>
+    <input name="diary[cc_licensed]" type="hidden" value="0" />
+    <input type="checkbox" value="1"{% if diary.cc_licensed is defined and diary.cc_licensed %} checked="checked"{% endif %} name="diary[cc_licensed]" id="diary_cc_licensed" />
+    <label for="diary_cc_licensed">Je place ce document sous licence Creative&nbsp;Commons Attribution et Partage dans les mêmes conditions, version&nbsp;4.0 (<a href="http://creativecommons.org/licenses/by-sa/4.0/deed.fr">licence CC&nbsp;By‑SA&nbsp;4.0</a>)</label>
+  </p>
+{% endif %}
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="diary_preview" />
+  {% if preview_mode is defined and preview_mode and (diary.valid is not defined or diary.valid) %}
+    <input type="submit" name="commit" value="Poster le journal" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

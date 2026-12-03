@@ -1,0 +1,14 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(response) }}
+
+<p>
+  <label for="response_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" type="text" value="{{ response.title | default(old('response.title', '')) }}" name="response[title]" id="response_title" />
+</p>
+<p>
+  <label for="response_content">Contenu</label>
+  <textarea name="response[content]" id="response_content">{{ response.content | default(old('response.content', '')) }}</textarea>
+</p>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

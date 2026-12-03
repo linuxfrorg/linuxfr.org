@@ -1,0 +1,17 @@
+[package]
+name = "linuxfr"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+laravel-rust = { version = "0.1.6", features = ["minijinja", "database-mysql", "redis"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bcrypt = "0.19"
+pulldown-cmark = "0.13"
+ammonia = "4"
+regex = "1"
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1"
+tokio = { version = "1", features = ["full"] }
+percent-encoding = "2"

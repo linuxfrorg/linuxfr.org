@@ -1,0 +1,10 @@
+{% set record = wiki_page %}
+{% set wp_slug = wiki_page.slug | default(wiki_page.cached_slug | default(wiki_page.id)) %}
+{% set article_meta = "" %}
+{% set article_title %}<a class="topic" href="/wiki">Wiki</a> <a href="/wiki/{{ wp_slug }}">{{ wiki_page.title }}</a>{% endset %}
+{% if current_account is defined and current_account and (wiki_page.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/wiki/{{ wp_slug }}/modifier">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% include "nodes._content" %}

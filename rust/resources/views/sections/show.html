@@ -1,0 +1,19 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ section.title }} - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des dépêches de «&nbsp;{{ section.title }}&nbsp;»" href="/sections/{{ section.slug | default(section.cached_slug | default(section.id)) }}.atom" />
+{% endblock %}
+
+{% block column %}
+  {% include "sections._box" %}
+{% endblock %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+{% set section_feeds = [{"href": "/sections/" ~ (section.slug | default(section.cached_slug | default(section.id))) ~ ".atom", "title": "Flux Atom des dépêches de « " ~ section.title ~ " »"}] %}
+{% set new_content_link %}<a href="/news/nouveau">Proposer une dépêche</a>{% endset %}
+{% set items = news_list if news_list is defined else news %}
+{% include "shared._paginated_section" %}
+{% endblock %}

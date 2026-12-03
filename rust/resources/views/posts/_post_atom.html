@@ -1,0 +1,28 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set forum_slug = post.forum.slug | default(post.forum.cached_slug | default(post.forum.id)) -%}
+{%- set post_slug = post.slug | default(post.cached_slug | default(post.id)) -%}
+{%- set url = base_url ~ '/forums/' ~ forum_slug ~ '/posts/' ~ post_slug -%}
+{%- set post_node = post.node if (post.node is defined and post.node) else post -%}
+{%- set entry_html -%}
+{{ post.body | default('') | safe }}<div><a href="{{ url }}.epub">Télécharger ce contenu au format EPUB</a></div>    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ post_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:Post/{{ post.id }}</id>
+    <published>{{ post.created_at | default('') }}</published>
+    <updated>{{ post.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ post.title }}</title>
+    <content type="html">{{ entry_html }}</content>
+    <author>
+      <name>{{ post.user.name }}</name>
+    </author>
+    <category term="{{ post.forum.title }}"/>
+    {% for tag in post_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ post_node.id }}/comments.atom</wfw:commentRss>
+  </entry>

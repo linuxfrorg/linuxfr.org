@@ -1,0 +1,18 @@
+{% from "shared._macros" import news_posted_by %}
+{% set record = preview %}
+{% set sec_slug = preview.section.slug | default(preview.section.cached_slug | default(preview.section.id)) %}
+{% set article_title %}{{ preview.spellchecked_title | default(preview.title) | safe }}{% endset %}
+{% set article_meta %}{{ news_posted_by(preview, current_account | default(none), current_user | default(none)) }}{% endset %}
+{% set article_image %}<a href="/sections/{{ sec_slug }}"><img src="{{ preview.section.image }}" alt="{{ preview.section.title }}" /></a>{% endset %}
+{% set article_body %}
+  {{ preview.spellchecked_body | default(preview.body | default('')) | safe }}
+  <ul class="links">
+    {% for link in preview.links | default([]) %}
+      {% include "links._link" %}
+    {% endfor %}
+  </ul>
+  {{ preview.spellchecked_second_part | default(preview.second_part | default('')) | safe }}
+{% endset %}
+{% with preview_mode = true %}
+  {% include "nodes._content" %}
+{% endwith %}

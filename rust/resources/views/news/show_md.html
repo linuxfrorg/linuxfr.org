@@ -1,0 +1,14 @@
+{% autoescape false %}{% with content = news %}{% include "nodes._front_matter_md" %}{% endwith %}
+
+{{ news.wiki_body | default('') }}
+
+----
+
+{% for link in news.links | default([]) -%}
+[{{ link.title }}]({{ link.url }})
+{% endfor -%}
+
+----
+
+{{ news.wiki_second_part | default('') }}
+{% endautoescape %}

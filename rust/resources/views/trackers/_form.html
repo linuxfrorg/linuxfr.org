@@ -1,0 +1,53 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(tracker) }}
+
+<p>
+  <label for="tracker_title">Titre</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="100" size="100" type="text" value="{{ tracker.title | default(old('tracker.title', '')) }}" name="tracker[title]" id="tracker_title" />
+</p>
+<p>
+  <label for="tracker_category_id">Catégorie</label>
+  <select required="required" name="tracker[category_id]" id="tracker_category_id">
+    <option value=""></option>
+    {% for cat in categories | default([]) %}
+      <option value="{{ cat.id }}"{% if tracker.category_id is defined and tracker.category_id == cat.id %} selected="selected"{% endif %}>{{ cat.title }}</option>
+    {% endfor %}
+  </select>
+</p>
+{% if tracker.new_record is not defined or tracker.new_record %}
+  <p class="pot_de_miel">
+    <label for="tracker_pot_de_miel">Ne pas remplir ce champ</label>
+    <input type="text" value="{{ tracker.pot_de_miel | default('') }}" name="tracker[pot_de_miel]" id="tracker_pot_de_miel" />
+  </p>
+{% endif %}
+<p>
+  <label for="tracker_wiki_body">Description détaillée</label>
+  <textarea required="required" spellcheck="true" class="markItUp" name="tracker[wiki_body]" id="tracker_wiki_body">{{ tracker.wiki_body | default(old('tracker.wiki_body', '')) }}</textarea>
+</p>
+{% if tracker.persisted is defined and tracker.persisted %}
+  <p>
+    <label for="tracker_state">État</label>
+    <select name="tracker[state]" id="tracker_state">
+      {% for code, label in [("opened", "Ouverte"), ("fixed", "Corrigée"), ("invalid", "Invalide")] %}
+        <option value="{{ code }}"{% if tracker.state is defined and tracker.state == code %} selected="selected"{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  {% if current_account is defined and current_account and current_account.tracker_admin %}
+    <p>
+      <label for="tracker_assigned_to_user_id">Assigné à</label>
+      <select name="tracker[assigned_to_user_id]" id="tracker_assigned_to_user_id">
+        <option value=""></option>
+        {% for admin in tracker_admins | default([]) %}
+          <option value="{{ admin.user_id }}"{% if tracker.assigned_to_user_id is defined and tracker.assigned_to_user_id == admin.user_id %} selected="selected"{% endif %}>{{ admin.login }}</option>
+        {% endfor %}
+      </select>
+    </p>
+  {% endif %}
+{% endif %}
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="tracker_preview" />
+  {% if ((preview_mode is defined and preview_mode) or (tracker.persisted is defined and tracker.persisted)) and (tracker.valid is not defined or tracker.valid) %}
+    <input type="submit" name="commit" value="Soumettre" data-disable-with="Enregistrement en cours" />
+  {% endif %}
+</p>

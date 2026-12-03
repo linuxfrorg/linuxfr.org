@@ -1,0 +1,10 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(forum) }}
+
+<p>
+  <label for="forum_title">Titre du forum</label>
+  <input autocomplete="off" required="required" spellcheck="true" maxlength="32" size="32" type="text" value="{{ forum.title | default(old('forum.title', '')) }}" name="forum[title]" id="forum_title" />
+</p>
+<p>
+  <input type="submit" name="commit" value="Envoyer" />
+</p>

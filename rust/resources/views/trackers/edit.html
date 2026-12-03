@@ -1,0 +1,26 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Modifier une entrée dans le suivi - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set trk_slug = tracker.slug | default(tracker.cached_slug | default(tracker.id)) -%}
+<main id="contents" role="main">
+  <h1>Modifier une entrée dans le suivi</h1>
+
+  {% if preview_mode is defined and preview_mode and (tracker.valid is not defined or tracker.valid) %}
+    {% with preview = tracker %}{% include "trackers._preview" %}{% endwith %}
+  {% endif %}
+
+  <h2>Édition</h2>
+  <form action="/suivi/{{ trk_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "trackers._form" %}
+  </form>
+
+  {{ button_to("Supprimer", "/suivi/" ~ trk_slug, method="delete", confirm="Confirmez‑vous vouloir supprimer cette entrée du suivi ?", class="delete_button") }}
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "layouts.application" %}
+
+{% block title %}Visualiser une révision - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set wp_slug = wiki_page.slug | default(wiki_page.cached_slug | default(wiki_page.id)) -%}
+<main id="contents" role="main">
+  {% if not (wiki_page.visible is not defined or wiki_page.visible) %}
+    <div class="alert">
+      <strong>Cette page a été supprimée.</strong>
+    </div>
+  {% endif %}
+
+  {% if (version.higher_item is defined and version.higher_item) or (version.lower_item is defined and version.lower_item) %}
+    <nav>
+      <ul>
+        {% if version.higher_item is defined and version.higher_item %}
+          <li><a href="/wiki/{{ wp_slug }}/revisions/{{ version.higher_item.version }}">Précédente révision</a></li>
+        {% endif %}
+        {% if version.lower_item is defined and version.lower_item %}
+          <li><a href="/wiki/{{ wp_slug }}/revisions/{{ version.lower_item.version }}">Révision suivante</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  <h1>Visualiser une révision</h1>
+
+  <h2>
+    <a href="/wiki/{{ wp_slug }}">{{ wiki_page.title }}</a>
+  </h2>
+  <h3>
+    {{ version.author_name }}&nbsp;: {{ version.message }} ({{ version.created_at | date(format='%d %B %Y à %H:%M') }})
+  </h3>
+  <pre>{{ diff_html | default(version.body) | safe }}</pre>
+
+  {% if (version.higher_item is defined and version.higher_item) or (version.lower_item is defined and version.lower_item) %}
+    <nav>
+      <ul>
+        {% if version.higher_item is defined and version.higher_item %}
+          <li><a href="/wiki/{{ wp_slug }}/revisions/{{ version.higher_item.version }}">Précédente révision</a></li>
+        {% endif %}
+        {% if version.lower_item is defined and version.lower_item %}
+          <li><a href="/wiki/{{ wp_slug }}/revisions/{{ version.lower_item.version }}">Révision suivante</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+</main>
+{% endblock %}

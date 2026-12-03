@@ -1,0 +1,20 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(banner) }}
+
+<p>
+  <label for="banner_title">Titre</label>
+  <input type="text" value="{{ banner.title | default(old('banner.title', '')) }}" name="banner[title]" id="banner_title" />
+</p>
+<p>
+  <label for="banner_content">code HTML de la bannière</label>
+  <textarea autocomplete="off" required="required" name="banner[content]" id="banner_content">{{ banner.content | default(old('banner.content', '')) }}</textarea>
+</p>
+<p>
+  <input name="banner[active]" type="hidden" value="0" />
+  <input type="checkbox" value="1"{% if banner.active is defined and banner.active %} checked="checked"{% endif %} name="banner[active]" id="banner_active" />
+  <label for="banner_active">Activée</label>
+</p>
+<p>
+  <input type="submit" name="commit" value="Prévisualiser" id="banner_preview" />
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

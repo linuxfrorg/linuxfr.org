@@ -1,0 +1,14 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(application) }}
+
+<p>
+  <label for="doorkeeper_application_name">Nom de l’application</label>
+  <input required="required" type="text" value="{{ application.name | default(old('doorkeeper_application.name', '')) }}" name="doorkeeper_application[name]" id="doorkeeper_application_name" />
+</p>
+<p>
+  <label for="doorkeeper_application_redirect_uri">Adresse de redirection</label>
+  <input required="required" type="text" value="{{ application.redirect_uri | default(old('doorkeeper_application.redirect_uri', '')) }}" name="doorkeeper_application[redirect_uri]" id="doorkeeper_application_redirect_uri" />
+</p>
+<p>
+  <input type="submit" name="commit" value="Enregistrer" />
+</p>

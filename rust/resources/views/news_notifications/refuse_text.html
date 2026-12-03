@@ -1,0 +1,15 @@
+{% autoescape false %}{{ message }}
+
+Pour rappel, le contenu de la dépêche est copié ci‑dessous :
+
+{{ news.wiki_body | default('') }}
+
+{% for link in news.links | default([]) -%}
+* {{ link.title }} - {{ link.url }}
+{% endfor -%}
+
+{{ news.wiki_second_part | default('') }}
+
+-- 
+L’équipe de modération.
+{% endautoescape %}

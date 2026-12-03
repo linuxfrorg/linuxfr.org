@@ -1,0 +1,55 @@
+{% extends "layouts.application" %}
+
+{% block title %}Refuser une dépêche - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% with box = true %}
+    {% include "boards._boards" %}
+  {% endwith %}
+{% endblock %}
+
+{% block content %}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+<h1>Refuser une dépêche</h1>
+
+<h2>Utiliser un courriel de refus type</h2>
+<form action="/moderation/news/{{ news_slug }}/refuse" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <p>
+    <label for="template">Modèle</label>
+    <select name="template" id="template">
+      {% for resp in responses | default([]) %}
+        <option value="{{ resp.id }}">{{ resp.title }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <div>
+    <label for="message">Message personnalisé qui sera ajouté dans le corps du courriel</label>
+    <textarea name="message" id="message" cols="120" rows="10"></textarea>
+  </div>
+  <input type="submit" name="commit" value="Refuser" />
+</form>
+
+<h2>Utiliser un courriel de refus personnalisé</h2>
+<form action="/moderation/news/{{ news_slug }}/refuse" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <div>
+    <textarea name="message" id="message" cols="120" rows="10"></textarea>
+  </div>
+  <input type="submit" name="commit" value="Refuser" />
+</form>
+
+<h2>Utiliser le courriel de refus en anglais</h2>
+<form action="/moderation/news/{{ news_slug }}/refuse" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <input type="hidden" name="message" id="message" value="en" />
+  <input type="submit" name="commit" value="Refuser" />
+</form>
+
+<h2>Ne pas envoyer de courriel (indésirable)</h2>
+<form action="/moderation/news/{{ news_slug }}/refuse" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <input type="hidden" name="message" id="message" value="no" />
+  <input type="submit" name="commit" value="Refuser" />
+</form>
+{% endblock %}

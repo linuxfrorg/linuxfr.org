@@ -1,0 +1,6 @@
+{% set record = preview %}
+{% set article_title %}<a class="topic" href="/suivi">Suivi - {{ preview.category_title }}</a> <a href="/suivi/{{ preview.slug | default(preview.cached_slug | default(preview.id | default(''))) }}">{{ preview.spellchecked_title | default(preview.title) | safe }}</a>{% endset %}
+{% set article_body %}{{ preview.spellchecked_body | default(preview.body | default('')) | safe }}{% endset %}
+{% with preview_mode = true %}
+  {% include "nodes._content" %}
+{% endwith %}

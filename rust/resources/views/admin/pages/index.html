@@ -1,0 +1,29 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les pages statiques - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les pages statiques</h1>
+
+<p><a href="/admin/pages/new">Créer une page</a></p>
+
+<table>
+  <tr>
+    <th>Nom</th>
+    <th>Slug</th>
+    <th>Actions</th>
+  </tr>
+  {% for page in pages %}
+    {% set p_slug = page.slug | default(page.id) %}
+    <tr>
+      <td>{{ page.title }}</td>
+      <td><a href="/{{ page.slug }}">{{ page.slug }}</a></td>
+      <td>
+        <a href="/admin/pages/{{ p_slug }}/edit">Modifier</a>
+        {{ button_to("Supprimer", "/admin/pages/" ~ p_slug, method="delete", confirm="Supprimer la page ?", class="delete_button") }}
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "layouts.application" %}
+
+{% block title %}Statistiques sur la rédaction - LinuxFr.org{% endblock %}
+
+{% block content %}
+<script src="/assets/sorttable.js"></script>
+
+<main id="contents" class="statistics" role="main">
+  <h1>Statistiques sur la rédaction</h1>
+  {% set width_stats = 400 %}
+
+  <div class="body">
+    <strong>
+      Statistiques mises à jour le {{ now | default('') | date(format='%d %B %Y à %H:%M') }}
+    </strong>
+
+    <p><a href="/statistiques">Retour à l’ensemble des statistiques</a></p>
+
+    <section>
+      <h2>Nombre d’éditions</h2>
+      <div class="top_or_flop">
+        <h3>Sur les sept derniers jours</h3>
+        <ol>
+          {% for stat in stats.top_week | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="top_or_flop">
+        <h3>Sur un mois</h3>
+        <ol>
+          {% for stat in stats.top_month | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Dépêches créées</h2>
+      <div class="top_or_flop">
+        <h3>Sur les sept derniers jours</h3>
+        <ol>
+          {% for stat in stats.top_created_week | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="top_or_flop">
+        <h3>Sur un mois</h3>
+        <ol>
+          {% for stat in stats.top_created_month | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Dépêches modifiées</h2>
+      <div class="top_or_flop">
+        <h3>Sur les sept derniers jours</h3>
+        <ol>
+          {% for stat in stats.top_edited_week | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="top_or_flop">
+        <h3>Sur un mois</h3>
+        <ol>
+          {% for stat in stats.top_edited_month | default([]) %}
+            <li>[{{ stat["cnt"] }}] <a href="/users/{{ stat['cached_slug'] }}">{{ stat["name"] }}</a></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

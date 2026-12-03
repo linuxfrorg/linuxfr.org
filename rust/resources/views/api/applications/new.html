@@ -1,0 +1,12 @@
+{% extends "layouts.application" %}
+
+{% block title %}Ajouter une nouvelle application - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Ajouter une nouvelle application</h1>
+
+<form action="/api/applications" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  {% include "api.applications._form" %}
+</form>
+{% endblock %}

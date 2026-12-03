@@ -1,0 +1,32 @@
+{% from "shared._macros" import posted_by, avatar_img %}
+<ul{% if not (preview.parent is defined and preview.parent) %} class="threads"{% endif %}>
+  <li id="comment_new" class="comment score10">
+    <h2>
+      <a class="title" href="#">{{ preview.spellchecked_title | default(preview.title) | safe }}</a>
+    </h2>
+    <p class="meta">
+      {{ posted_by(preview, current_account | default(none), current_user | default(none)) }}
+      Évalué&nbsp;à&nbsp;<span class="score">{{ preview.bound_score | default(0) }}</span>
+    </p>
+    <figure class="image">
+      {{ avatar_img(current_user | default(none), current_account | default(none)) }}
+    </figure>
+    <div class="content">
+      {{ preview.spellchecked_body | default(preview.body | default('')) | safe }}
+      {% if current_user is defined and current_user and current_user.signature is defined and current_user.signature and not (current_account is defined and current_account and current_account.hide_signature) %}
+        <p class="signature">
+          {{ current_user.signature }}
+        </p>
+      {% endif %}
+    </div>
+    <footer class="actions">
+      &nbsp;
+    </footer>
+  </li>
+</ul>
+
+{% if preview.parent is defined and preview.parent and current_account is defined and current_account and preview.parent.user_id == current_account.user_id %}
+  <img src="/images/dessins/geekscottes_005.png" alt="Autosatisfaction récursive" title="Autosatisfaction récursive — © Johann « nojhan » Dréo, 25 mars 2005 — Licence CC By‑SA 2.5" />
+{% elif preview.parent is defined and preview.parent and preview.parent.depth | default(0) | int > 10 %}
+  <img src="/images/dessins/discussion.png" alt="Discussion" title="Discussion — © Boug metoogotmy.net : 2012 — Licence CC By‑SA 2.0 Fr" />
+{% endif %}

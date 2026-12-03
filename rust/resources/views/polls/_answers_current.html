@@ -1,0 +1,21 @@
+{% from "shared._macros" import pluralize %}
+{%- set poll_slug = poll.slug | default(poll.cached_slug | default(poll.id)) -%}
+{%- set poll_dom_id = ("new_poll" if (poll.new_record is defined and poll.new_record) else ("poll_" ~ poll.id)) ~ (id_suffix | default('')) -%}
+<form id="{{ poll_dom_id }}" action="/sondages/{{ 0 if (poll.new_record is defined and poll.new_record) else poll_slug }}/vote" accept-charset="UTF-8" method="post">
+  {{ csrf_field() | safe }}
+  <ul class="poll current">
+    {% for answer in poll.answers %}
+      <li>
+        <input type="radio" name="position" id="position_{{ loop.index0 }}{{ id_suffix | default('') }}" value="{{ answer.position }}" />
+        <label for="position_{{ loop.index0 }}{{ id_suffix | default('') }}">{{ answer.formatted | safe }}</label>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="total_votes">
+    Total :
+    {{ pluralize(poll.total_votes, "vote") }}
+  </p>
+  {% if poll.published is defined and poll.published %}
+    <input type="submit" name="commit" value="Voter" />
+  {% endif %}
+</form>

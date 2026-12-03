@@ -1,0 +1,18 @@
+{% extends "layouts.application" %}
+
+{% block title %}{{ poll.title }} - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% include "moderation.polls._edition" %}
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  {% with is_current_page = true %}
+    {% include "moderation.polls._poll" %}
+  {% endwith %}
+  {% with node = poll.node %}
+    {% include "nodes._node" %}
+  {% endwith %}
+</main>
+{% endblock %}

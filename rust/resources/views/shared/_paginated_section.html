@@ -1,0 +1,26 @@
+<nav class="toolbox">
+  {% if section_feeds is defined and section_feeds %}
+    {% for f in section_feeds %}
+      <div class="follow_feed"><a href="{{ f.href }}">{{ f.title }}</a></div>
+    {% endfor %}
+  {% elif feeds is defined and feeds %}
+    {% for link, ftitle in feeds %}
+      <div class="follow_feed"><a href="{{ link }}">{{ ftitle }}</a></div>
+    {% endfor %}
+  {% endif %}
+  {% if new_content_link is defined and new_content_link %}
+    <div class="new_content">{{ new_content_link | safe }}</div>
+  {% endif %}
+  {% include "shared._order_navbar" %}
+  {% include "shared._pagination" %}
+</nav>
+<main id="contents" role="main">
+  {% with collection_mode = true %}
+    {% for item in items %}
+      {% include "nodes._render_content" %}
+    {% endfor %}
+  {% endwith %}
+</main>
+<nav class="toolbox">
+  {% include "shared._pagination" %}
+</nav>

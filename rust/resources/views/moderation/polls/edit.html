@@ -1,0 +1,24 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Éditer un sondage - LinuxFr.org{% endblock %}
+
+{% block content %}
+{%- set poll_slug = poll.slug | default(poll.cached_slug | default(poll.id)) -%}
+<main id="contents" role="main">
+  <h1>Éditer un sondage</h1>
+
+  {% if poll.draft is defined and poll.draft %}
+    {{ button_to("Publier", "/moderation/sondages/" ~ poll_slug ~ "/accept", confirm="Publier le sondage ?", class="ok_button") }}
+    {{ button_to("Refuser", "/moderation/sondages/" ~ poll_slug ~ "/refuse", confirm="Refuser le sondage ?", class="delete_button") }}
+  {% else %}
+    {{ button_to("Mettre en phare", "/moderation/sondages/" ~ poll_slug ~ "/ppp", class="ppp_poll") }}
+  {% endif %}
+
+  <form action="/moderation/sondages/{{ poll_slug }}" accept-charset="UTF-8" method="post">
+    <input type="hidden" name="_method" value="put" />
+    {{ csrf_field() | safe }}
+    {% include "moderation.polls._form" %}
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layouts.application" %}
+
+{% block title %}Les derniers changements sur le wiki - LinuxFr.org{% endblock %}
+
+{% block feeds %}
+<link rel="alternate" type="application/atom+xml" title="Flux Atom des derniers changements du wiki" href="/wiki/modifications.atom" />
+{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Les derniers changements sur le wiki</h1>
+
+  <nav class="toolbox">
+    {% include "shared._pagination" %}
+  </nav>
+  <ul class="changes">
+    {% for v in versions %}
+      {% set wp_slug = v.wiki_page.slug | default(v.wiki_page.cached_slug | default(v.wiki_page.id)) %}
+      <li>
+        {{ v.created_at | date(format='%d %B %Y') }} -
+        <a href="/wiki/{{ wp_slug }}">{{ v.wiki_page.title }}</a>
+        <a href="/wiki/{{ wp_slug }}/revisions/{{ v.version }}">(révision {{ v.version }} par {{ v.user.name if (v.user is defined and v.user) else '' }})</a>
+      </li>
+    {% endfor %}
+  </ul>
+  <nav class="toolbox">
+    {% include "shared._pagination" %}
+  </nav>
+</main>
+{% endblock %}

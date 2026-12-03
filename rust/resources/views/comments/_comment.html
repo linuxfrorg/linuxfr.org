@@ -1,0 +1,57 @@
+{% from "shared._macros" import content_path, posted_by, translate_to_content_type, avatar_img, button_to %}
+{%- set c_node = comment.node if (comment.node is defined and comment.node) else none -%}
+{%- set c_content = comment.content if (comment.content is defined and comment.content) else (c_node.content if c_node else none) -%}
+{%- set c_path = content_path(c_content) if c_content else '' -%}
+<h2>
+  {% if not (comment.root is defined and comment.root) and comment.parent_id is defined and comment.parent_id %}
+    <a title="Remonter au commentaire parent" class="parent" href="{{ c_path }}#comment-{{ comment.parent_id }}">[^]</a>
+  {% endif %}
+  <a title="Lien direct vers ce commentaire" class="anchor" href="{{ c_path }}#comment-{{ comment.id }}">#</a>
+  {{ ' ' }}
+  <a class="title" href="/nodes/{{ comment.node_id }}/comments/{{ comment.id }}">{{ "Commentaire supprimé" if (comment.deleted is defined and comment.deleted) else comment.title }}</a>
+</h2>
+<p class="meta">
+  {{ posted_by(comment, current_account | default(none), current_user | default(none)) }}
+  {% if not (hide_content_title is defined and hide_content_title) and c_content %}
+    En réponse {{ translate_to_content_type(comment.content_type) }} <a href="{{ c_path }}">{{ c_content.title }}</a>.
+  {% endif %}
+  Évalué&nbsp;à&nbsp;<span class="score">{{ comment.bound_score }}{% if not (c_content and c_content.too_old_for_comments) %}<span class="details">&nbsp;(+{{ comment.nb_votes_for }}/-{{ comment.nb_votes_against }})</span>{% endif %}</span>.
+  {% if comment.created_at is defined and comment.updated_at is defined and comment.created_at != comment.updated_at %}
+    <span class="update">Dernière modification le {{ comment.updated_at | date(format='%d %B %Y à %H:%M') }}.</span>
+  {% endif %}
+</p>
+<figure class="image">{{ avatar_img(comment.user if (comment.user is defined) else none, current_account | default(none)) }}</figure>
+{% if comment.deleted is defined and comment.deleted %}
+  <div class="content deleted">
+    <p>Ce commentaire a été supprimé par l’équipe de modération.</p>
+  </div>
+{% else %}
+  <div class="content">
+    {{ comment.body | default('') | safe }}
+    {% if comment.user is defined and comment.user and comment.user.signature is defined and comment.user.signature and not (current_account is defined and current_account and current_account.hide_signature) %}
+      <p class="signature">
+        {{ comment.user.signature }}
+      </p>
+    {% endif %}
+  </div>
+{% endif %}
+<footer class="actions">
+  {% if not (c_content and c_content.too_old_for_comments) %}
+    <a class="action" href="/nodes/{{ comment.node_id }}/comments/{{ comment.id }}/answer#new_comment">Répondre</a>
+  {% endif %}
+  {% if current_account is defined and current_account and (comment.can_update | default(current_account.can_update | default(false))) %}
+    <a class="action" href="/nodes/{{ comment.node_id }}/comments/{{ comment.id }}/modifier">Modifier</a>
+  {% endif %}
+  {% if current_account is defined and current_account %}
+    {% if comment.can_vote | default(current_account.can_vote | default(false)) %}
+      <div class="vote">
+        Ce commentaire est‑il {{ button_to("pertinent", "/nodes/" ~ comment.node_id ~ "/comments/" ~ comment.id ~ "/relevance/for", class="relevant", remote=true) }}
+        ou {{ button_to("inutile", "/nodes/" ~ comment.node_id ~ "/comments/" ~ comment.id ~ "/relevance/against", class="useless", remote=true) }} ?
+      </div>
+    {% elif comment.vote_by_current is defined and comment.vote_by_current %}
+      <div class="vote done">
+        Vous avez jugé ce commentaire {{ "pertinent" if comment.vote_by_current == "for" else "inutile" }}.
+      </div>
+    {% endif %}
+  {% endif %}
+</footer>

@@ -1,0 +1,17 @@
+{% from "shared._macros" import mini_avatar_img %}
+{% set record = bookmark %}
+{% set owner_slug = bookmark.owner.slug | default(bookmark.owner.cached_slug | default(bookmark.owner.id)) %}
+{% set bm_slug = bookmark.slug | default(bookmark.cached_slug | default(bookmark.id)) %}
+{% set article_title %}<a class="topic" href="/liens">Lien</a> <a href="/users/{{ owner_slug }}/liens/{{ bm_slug }}">{{ bookmark.title }}</a>{% endset %}
+{% set article_image %}{{ mini_avatar_img(bookmark.owner, current_account | default(none)) }}{% endset %}
+{% set article_body %}
+  <ul class="links">
+    <li class="link" lang="{{ bookmark.lang }}"><a hreflang="{{ bookmark.lang }}" href="{{ bookmark.link }}">{{ bookmark.link }}</a></li>
+  </ul>
+{% endset %}
+{% if current_account is defined and current_account and (bookmark.can_update | default(current_account.can_update | default(false))) %}
+  {% set article_actions %}<a class="action" href="/users/{{ owner_slug }}/liens/{{ bm_slug }}/modifier">Modifier</a>{% endset %}
+{% else %}
+  {% set article_actions = "" %}
+{% endif %}
+{% include "nodes._content" %}

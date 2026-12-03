@@ -1,0 +1,11 @@
+{% from "shared._macros" import button_to %}
+{%- set poll_slug = poll.slug | default(poll.cached_slug | default(poll.id)) -%}
+<div id="polls_edition">
+  <h1>Éditions</h1>
+  <p>
+    <a href="/moderation/sondages/{{ poll_slug }}/edit">Modifier</a>
+  </p>
+  <h1>Modération</h1>
+  {{ button_to("Publier", "/moderation/sondages/" ~ poll_slug ~ "/accept", confirm="Publier le sondage ?", class="ok_button") }}
+  {{ button_to("Refuser", "/moderation/sondages/" ~ poll_slug ~ "/refuse", confirm="Refuser le sondage ?", class="delete_button") }}
+</div>

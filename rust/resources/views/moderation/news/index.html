@@ -1,0 +1,62 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modération - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modération</h1>
+
+<h2>Nouvelles dépêches</h2>
+{% if news | length == 0 %}
+  <p>Aucune dépêche dans la file de modération.</p>
+{% else %}
+  <ul class="news_waiting_for_moderation">
+    {% for item in news %}
+      <li>
+        <a href="/moderation/news/{{ item.slug | default(item.cached_slug | default(item.id)) }}">{{ item.title }}</a>
+        <span class="votes">{{ item.nb_voters_for }} / {{ item.nb_voters_against }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<h2>Dépêches en cours de rédaction</h2>
+{% if drafts | length == 0 %}
+  <p>Aucune dépêche en cours de rédaction</p>
+{% else %}
+  <ul>
+    {% for item in drafts %}
+      <li><a href="/redaction/news/{{ item.slug | default(item.cached_slug | default(item.id)) }}">{{ item.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<h2>Quinze dernières dépêches refusées</h2>
+<ul>
+  {% for item in refused %}
+    <li><a href="/moderation/news/{{ item.slug | default(item.cached_slug | default(item.id)) }}">{{ item.title }}</a></li>
+  {% endfor %}
+</ul>
+
+<h2>
+  <a href="/moderation/images">Images externes</a>
+</h2>
+
+<h2>
+  <a href="/moderation/tags">Étiquettes publiques</a>
+</h2>
+
+<h2>
+  <a href="/moderation/sondages">Sondages</a>
+</h2>
+{% if polls | length == 0 %}
+  <p>Aucune proposition</p>
+{% else %}
+  <ul>
+    {% for poll in polls %}
+      <li><a href="/moderation/sondages/{{ poll.slug | default(poll.cached_slug | default(poll.id)) }}">{{ poll.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% include "redaction.news._board" %}
+{% endblock %}

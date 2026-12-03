@@ -1,0 +1,120 @@
+{% from "shared._macros" import button_to, user_path %}
+{%- set u_slug = user.slug | default(user.cached_slug | default(user.id)) -%}
+<div id="user_recent_contents" class="box">
+  <h1>{{ user.name }}</h1>
+  <p>Compte créé le {{ user.created_at | date(format='%d %B %Y') }}</p>
+  {% if not (user.account is defined and user.account and user.account.active_for_authentication) %}
+    <p>Compte fermé</p>
+  {% endif %}
+  {% if user.account is defined and user.account and (user.account.viewable_by_current | default(current_account is defined and current_account and (user.account.id == current_account.id or current_account.amr))) %}
+    <p>🛈 infos visibles du compte 👤 et des équipes de modération 🧐 et d’administration 👾 sauf exception</p>
+    {% set a = user.account %}
+    <ul>
+      <li>Courriel&nbsp;: {{ a.email }}</li>
+      <li>Rôle&nbsp;: {{ a.display_role }}</li>
+      {% if current_account is defined and current_account and a.id == current_account.id %}
+        <li>Dernière connexion&nbsp;: {{ a.current_sign_in_at | date(format='%d %B %Y à %H:%M') if a.current_sign_in_at else "-" }} (👤)</li>
+      {% endif %}
+      <li>Karma&nbsp;: {{ a.karma }} (minimum&nbsp;: {{ a.min_karma }}, maximum&nbsp;: {{ a.max_karma }})</li>
+      {% if user.homesite is defined and user.homesite %}
+        <li>Site perso&nbsp;: {{ user.homesite }}</li>
+      {% endif %}
+      {% if user.jabber_id is defined and user.jabber_id %}
+        <li>XMPP&nbsp;: {{ user.jabber_id }}</li>
+      {% endif %}
+      {% if user.mastodon_url is defined and user.mastodon_url %}
+        <li>Mastodon&nbsp;: {{ user.mastodon_url }}</li>
+      {% endif %}
+      {% if current_account is defined and current_account and current_account.admin %}
+        <li>Dernière visite&nbsp;: {{ a.display_last_seen_on }} (👾)</li>
+      {% endif %}
+    </ul>
+    {% if current_account is defined and current_account and current_account.amr %}
+      <p>Visibilité (🧐👾)</p>
+      <ul>
+        {% if a.plonked %}
+          <li>interdiction de tribune&nbsp;;</li>
+        {% endif %}
+        {% if a.blocked %}
+          <li>interdiction de commentaire&nbsp;;</li>
+        {% endif %}
+        {% if user.comments_count | default(0) > 0 %}
+          <li>commentaires&nbsp;: {{ user.published_comments_count }} sur {{ user.comments_count }}&nbsp;;</li>
+        {% else %}
+          <li>pas de commentaires&nbsp;;</li>
+        {% endif %}
+        {% if user.nodes_count | default(0) > 0 %}
+          <li>contenus&nbsp;: {{ user.visible_nodes_count }} sur {{ user.nodes_count }}&nbsp;;</li>
+        {% else %}
+          <li>pas de contenus&nbsp;;</li>
+        {% endif %}
+        {% if user.tags_count | default(0) > 0 %}
+          <li>étiquettes&nbsp;: {{ user.visible_tags_count }} sur {{ user.tags_count }}&nbsp;;</li>
+        {% else %}
+          <li>pas d'étiquettes&nbsp;;</li>
+        {% endif %}
+        {% if user.news_versions_count | default(0) > 0 %}
+          <li>versions de dépêches&nbsp;: {{ user.news_versions_count }}&nbsp;;</li>
+        {% else %}
+          <li>pas de versions de dépêches&nbsp;;</li>
+        {% endif %}
+        {% if user.wiki_versions_count | default(0) > 0 %}
+          <li>versions de wiki&nbsp;: {{ user.wiki_versions_count }}.</li>
+        {% else %}
+          <li>pas de versions de wiki.</li>
+        {% endif %}
+      </ul>
+
+      <p>Étiquetages (🧐👾)&nbsp;: {{ user.taggings_count | default(0) }}</p>
+      {{ button_to("+50 XP", "/admin/comptes/" ~ a.id ~ "/karma") }}
+    {% endif %}
+    {% if current_account is defined and current_account and (current_account.can_block | default(false)) %}
+      <button class="more block">Interdire de commenter</button>
+      <div class="more_actions block" style="display: none;">
+        <ul>
+          <li>{{ button_to("réautorisation", "/moderation/block?account_id=" ~ a.id ~ "&nb_days=0", class="block", remote=true) }}</li>
+          <li>{{ button_to("24 h", "/moderation/block?account_id=" ~ a.id ~ "&nb_days=1", class="block", remote=true) }}</li>
+          <li>{{ button_to("48 h", "/moderation/block?account_id=" ~ a.id ~ "&nb_days=2", class="block", remote=true) }}</li>
+          <li>{{ button_to("une semaine", "/moderation/block?account_id=" ~ a.id ~ "&nb_days=7", class="block", remote=true) }}</li>
+          <li>{{ button_to("un mois", "/moderation/block?account_id=" ~ a.id ~ "&nb_days=30", class="block", remote=true) }}</li>
+        </ul>
+      </div>
+    {% endif %}
+    {% if current_account is defined and current_account and (current_account.can_plonk | default(false)) %}
+      <button class="more plonk">Interdire de tribune</button>
+      <div class="more_actions plonk" style="display: none;">
+        <ul>
+          <li>{{ button_to("réautorisation", "/moderation/plonk?account_id=" ~ a.id ~ "&nb_days=0", class="plonk", remote=true) }}</li>
+          <li>{{ button_to("24 heures", "/moderation/plonk?account_id=" ~ a.id ~ "&nb_days=1", class="plonk", remote=true) }}</li>
+          <li>{{ button_to("48 heures", "/moderation/plonk?account_id=" ~ a.id ~ "&nb_days=2", class="plonk", remote=true) }}</li>
+          <li>{{ button_to("une semaine", "/moderation/plonk?account_id=" ~ a.id ~ "&nb_days=7", class="plonk", remote=true) }}</li>
+          <li>{{ button_to("un mois", "/moderation/plonk?account_id=" ~ a.id ~ "&nb_days=30", class="plonk", remote=true) }}</li>
+        </ul>
+      </div>
+      {% if a.logs is defined and a.logs and a.logs | length > 0 %}
+        <h2 class="history">Historique (🧐👾)</h2>
+        <ul class="history">
+          {% for log in a.logs %}
+            <li>
+              <span class="date">{{ log.created_at | date(format='%d %B %Y à %H:%M') }}</span>
+              <span class="sep">-</span>
+              <span class="name">{{ log.user.name if (log.user is defined and log.user) else '' }}</span>
+              <span class="sep">-</span>
+              <span class="description">{{ log.description }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  <p>Accès aux derniers</p>
+  <ul>
+    <li><a href="/users/{{ u_slug }}/journaux">journaux</a></li>
+    <li><a href="/users/{{ u_slug }}/news">dépêches</a></li>
+    <li><a href="/users/{{ u_slug }}/liens">liens</a></li>
+    <li><a href="/users/{{ u_slug }}/posts">messages sur les forums</a></li>
+    <li><a href="/users/{{ u_slug }}/suivi">entrées du suivi</a></li>
+    <li><a href="/users/{{ u_slug }}/wiki">ajouts au wiki</a></li>
+    <li><a rel="nofollow" href="/users/{{ u_slug }}/comments">commentaires</a></li>
+  </ul>
+</div>

@@ -1,0 +1,34 @@
+{% extends "layouts.application" %}
+
+{% block title %}Proposer une dépêche - LinuxFr.org{% endblock %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Proposer une dépêche</h1>
+
+  <p>
+    Les dépêches proposées sont relues et modérées a priori par l’équipe de LinuxFr.org.
+    La ligne éditoriale est expliquée sur la page «&nbsp;<a href="/regles_de_moderation">Règles de modération</a>&nbsp;».
+  </p>
+
+  {% if draft_news is defined and draft_news and draft_news | length > 0 %}
+    <p>Les dépêches suivantes sont déjà en cours de rédaction. Vous pouvez y contribuer directement si vous le souhaitez&nbsp;:</p>
+    <ul>
+      {% for dn in draft_news %}
+        <li><a href="/redaction/news/{{ dn.slug | default(dn.cached_slug | default(dn.id)) }}">{{ dn.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if preview_mode is defined and preview_mode and (news.valid is not defined or news.valid) %}
+    {% with preview = news %}{% include "news._preview" %}{% endwith %}
+  {% endif %}
+
+  <form action="/news" accept-charset="UTF-8" method="post">
+    {{ csrf_field() | safe }}
+    {% include "news._form" %}
+  </form>
+
+  {% include "shared._wiki_help" %}
+</main>
+{% endblock %}

@@ -1,0 +1,8 @@
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+<p>Bonjour {{ resource.email }},</p>
+
+<p>Votre compte a été bloqué en raison d’un nombre excessif de tentatives infructueuses de connexions.</p>
+
+<p>Veuillez cliquer sur le lien ci‑dessous pour débloquer votre compte&nbsp;:</p>
+
+<p><a href="{{ base_url }}/compte/debloquage?unlock_token={{ token }}">Débloquer mon compte</a></p>

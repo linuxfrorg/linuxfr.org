@@ -1,0 +1,33 @@
+{% from "shared._macros" import pluralize %}
+{% set ns = namespace(errs=[]) %}
+{% if object is defined and object and object.errors is defined and object.errors %}
+  {% if object.errors is sequence %}
+    {% set ns.errs = object.errors %}
+  {% elif object.errors is mapping %}
+    {% for k, msgs in object.errors | items %}
+      {% for msg in msgs %}
+        {% set ns.errs = ns.errs + [msg] %}
+      {% endfor %}
+    {% endfor %}
+  {% endif %}
+{% elif errors is defined and errors %}
+  {% if errors is sequence %}
+    {% set ns.errs = errors %}
+  {% elif errors is mapping %}
+    {% for k, msgs in errors | items %}
+      {% for msg in msgs %}
+        {% set ns.errs = ns.errs + [msg] %}
+      {% endfor %}
+    {% endfor %}
+  {% endif %}
+{% endif %}
+{% if ns.errs | length > 0 %}
+<div class="errors">
+  <h2>{{ pluralize(ns.errs | length, "erreur") }} : </h2>
+  <ul>
+    {% for err in ns.errs %}
+    <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

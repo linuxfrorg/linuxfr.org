@@ -1,0 +1,198 @@
+{%- macro content_path(content) -%}
+  {%- if not content -%}
+  {%- elif content.path is defined and content.path -%}
+    {{- content.path -}}
+  {%- elif content.url is defined and content.url and (content.url is startingwith('/')) -%}
+    {{- content.url -}}
+  {%- else -%}
+    {%- set ctype = content.content_type | default(content.type | default('')) | lower -%}
+    {%- set slug = content.slug | default(content.cached_slug | default(content.id)) -%}
+    {%- if ctype == 'diary' -%}
+      {%- set owner_slug = content.owner.slug | default(content.owner.cached_slug | default(content.owner_slug | default(''))) -%}
+      /users/{{ owner_slug }}/journaux/{{ slug }}
+    {%- elif ctype == 'bookmark' -%}
+      {%- set owner_slug = content.owner.slug | default(content.owner.cached_slug | default(content.owner_slug | default(''))) -%}
+      /users/{{ owner_slug }}/liens/{{ slug }}
+    {%- elif ctype == 'news' -%}
+      /news/{{ slug }}
+    {%- elif ctype == 'post' -%}
+      {%- set forum_slug = content.forum.slug | default(content.forum.cached_slug | default(content.forum_id | default(''))) -%}
+      /forums/{{ forum_slug }}/posts/{{ slug }}
+    {%- elif ctype == 'poll' -%}
+      /sondages/{{ slug }}
+    {%- elif ctype == 'tracker' -%}
+      /suivi/{{ slug }}
+    {%- elif ctype == 'wikipage' or ctype == 'wiki_page' -%}
+      /wiki/{{ slug }}
+    {%- else -%}
+      /nodes/{{ content.node_id | default(content.id) }}
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro content_url(content) -%}
+  {%- if content.full_url is defined and content.full_url -%}
+    {{- content.full_url -}}
+  {%- else -%}
+    {{- (public_url | default('https://linuxfr.org')) ~ content_path(content) -}}
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro user_path(user) -%}
+  /users/{{ user.slug | default(user.cached_slug | default(user.id)) }}
+{%- endmacro -%}
+
+{%- macro pluralize(count, singular, plural='') -%}
+  {%- set n = count | default(0) | int -%}
+  {%- set pl = plural if plural else (singular ~ 's') -%}
+  {{ count | default(0) }} {{ singular if n == 1 else pl }}
+{%- endmacro -%}
+
+{%- macro translate_content_type(content_type) -%}
+  {%- set key = content_type | default('') | lower -%}
+  {%- if key == 'account' -%}compte
+  {%- elif key == 'banner' -%}bannière
+  {%- elif key == 'bookmark' -%}lien
+  {%- elif key == 'category' -%}catégorie
+  {%- elif key == 'comment' -%}commentaire
+  {%- elif key == 'content' -%}contenu
+  {%- elif key == 'diary' -%}journal
+  {%- elif key == 'forum' -%}forum
+  {%- elif key == 'friend_site' -%}site ami
+  {%- elif key == 'link' -%}lien
+  {%- elif key == 'news' -%}dépêche
+  {%- elif key == 'node' -%}nœud
+  {%- elif key == 'page' -%}page
+  {%- elif key == 'paragraph' -%}paragraphe
+  {%- elif key == 'poll' -%}sondage
+  {%- elif key == 'poll_answer' -%}réponse
+  {%- elif key == 'post' -%}entrée de forum
+  {%- elif key == 'response' -%}réponse
+  {%- elif key == 'section' -%}section
+  {%- elif key == 'tracker' -%}entrée du suivi
+  {%- elif key == 'user' -%}utilisateur
+  {%- elif key == 'wikipage' or key == 'wiki_page' -%}page de wiki
+  {%- elif key == 'wikiversion' or key == 'wiki_version' -%}version
+  {%- else -%}{{ content_type }}
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro translate_to_content_type(content_type) -%}
+  {%- set key = content_type | default('') | lower -%}
+  {%- if key == 'account' -%}au compte
+  {%- elif key == 'banner' -%}à la bannière
+  {%- elif key == 'bookmark' -%}au lien
+  {%- elif key == 'category' -%}à la catégorie
+  {%- elif key == 'comment' -%}au commentaire
+  {%- elif key == 'content' -%}au contenu
+  {%- elif key == 'diary' -%}au journal
+  {%- elif key == 'forum' -%}au forum
+  {%- elif key == 'friend_site' -%}au site ami
+  {%- elif key == 'link' -%}au lien
+  {%- elif key == 'news' -%}à la dépêche
+  {%- elif key == 'node' -%}au nœud
+  {%- elif key == 'page' -%}à la page
+  {%- elif key == 'paragraph' -%}au paragraphe
+  {%- elif key == 'poll' -%}au sondage
+  {%- elif key == 'poll_answer' -%}à la réponse
+  {%- elif key == 'post' -%}au message
+  {%- elif key == 'response' -%}à la réponse
+  {%- elif key == 'section' -%}à la section
+  {%- elif key == 'tracker' -%}à l’entrée du suivi
+  {%- elif key == 'user' -%}à l’utilisateur
+  {%- elif key == 'wikipage' or key == 'wiki_page' -%}à la page de wiki
+  {%- elif key == 'wikiversion' or key == 'wiki_version' -%}à la version
+  {%- else -%}{{ content_type }}
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro day_name(i) -%}
+  {%- set idx = i | int -%}
+  {%- if idx == 0 -%}dimanche
+  {%- elif idx == 1 -%}lundi
+  {%- elif idx == 2 -%}mardi
+  {%- elif idx == 3 -%}mercredi
+  {%- elif idx == 4 -%}jeudi
+  {%- elif idx == 5 -%}vendredi
+  {%- elif idx == 6 -%}samedi
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro cc_url(content) -%}
+  {%- if content.cc_url is defined and content.cc_url -%}
+    {{- content.cc_url -}}
+  {%- else -%}
+    {%- set year = (content.created_at | date(format='%Y') | int) if (content.created_at is defined and content.created_at) else 2026 -%}
+    {%- set version = '3.0' if year < 2014 else '4.0' -%}
+    http://creativecommons.org/licenses/by-sa/{{ version }}/deed.fr
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro avatar_img(user, current_account=none) -%}
+  {%- if user and not (current_account and current_account.hide_avatar) -%}
+    <img class="avatar" alt="" width="64" height="64" loading="lazy" src="{{ user.avatar_url }}" />
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro mini_avatar_img(user, current_account=none) -%}
+  {%- if user and not (current_account and current_account.hide_avatar) -%}
+    <img class="avatar" alt="" width="32" height="32" loading="lazy" src="{{ user.avatar_url }}" />
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro button_to(label, action, method='', class='', id='', title='', confirm='', remote=false) -%}
+<form class="button_to" method="post" action="{{ action }}"{% if remote %} data-remote="true"{% endif %}><div>{% if method and method != 'post' %}<input type="hidden" name="_method" value="{{ method }}" />{% endif %}<input{% if id %} id="{{ id }}"{% endif %}{% if class %} class="{{ class }}"{% endif %}{% if title %} title="{{ title }}"{% endif %}{% if confirm %} data-confirm="{{ confirm }}"{% endif %} type="submit" value="{{ label }}" />{{ csrf_field() | safe }}</div></form>
+{%- endmacro -%}
+
+{%- macro messages_on_error(object=none) -%}
+  {%- set ns = namespace(errs=[]) -%}
+  {%- if object is defined and object and object.errors is defined and object.errors -%}
+    {%- if object.errors is sequence -%}
+      {%- set ns.errs = object.errors -%}
+    {%- elif object.errors is mapping -%}
+      {%- for k, msgs in object.errors | items -%}
+        {%- for msg in msgs -%}
+          {%- set ns.errs = ns.errs + [msg] -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- elif errors is defined and errors -%}
+    {%- if errors is sequence -%}
+      {%- set ns.errs = errors -%}
+    {%- elif errors is mapping -%}
+      {%- for k, msgs in errors | items -%}
+        {%- for msg in msgs -%}
+          {%- set ns.errs = ns.errs + [msg] -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if ns.errs | length > 0 -%}
+<div class="errors">
+  <h2>{{ pluralize(ns.errs | length, "erreur") }} : </h2>
+  <ul>
+    {% for err in ns.errs %}
+    <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+</div>
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro posted_by(content, current_account=none, current_user=none, fallback_user='Anonyme') -%}
+  {%- set user = content.user if (content.user is defined and content.user) else (current_user if (content.new_record is defined and content.new_record and current_user) else none) -%}
+  {%- set date_time = content.created_at if (content.content_type is defined and content.content_type == 'Comment') or (content.node is not defined) else (content.node.created_at if (content.node is defined and content.node and content.node.created_at is defined and content.node.created_at) else content.created_at) -%}
+  {%- set karma = user.account.karma | default(0) | int if (user and user.account is defined and user.account) else (user.karma | default(0) | int if user else 0) -%}
+  <span class="floating_spacer"></span><span class="posted_by_spanblock">Posté&nbsp;par&nbsp;{% if user %}<a rel="author" href="{{ user_path(user) }}">{{ user.name }}</a>{%- set has_email = user.account is defined and user.account and user.account.show_email and karma > 0 -%}{%- set has_site = user.homesite is defined and user.homesite and karma > 0 -%}{%- set has_jabber = current_account and user.jabber_id is defined and user.jabber_id and karma > 0 -%}{%- set has_mastodon = user.mastodon_url is defined and user.mastodon_url and karma > 0 -%}{%- if has_email or has_site or has_jabber or has_mastodon %} ({%- set sep = joiner(', ') -%}{% if has_email %}{{ sep() }}<a href="mailto:{{ user.account.email }}">courriel</a>{% endif %}{% if has_site %}{{ sep() }}<a{% if karma <= (default_karma | default(10)) %} rel="nofollow"{% endif %} href="{{ user.homesite }}">site web personnel</a>{% endif %}{% if has_jabber %}{{ sep() }}<a href="xmpp:{{ user.jabber_id }}">adresse XMPP</a>{% endif %}{% if has_mastodon %}{{ sep() }}<a href="{{ user.mastodon_url }}">Mastodon</a>{% endif %}){% endif %}{% else %}{{ fallback_user }}{% endif %} <time datetime="{{ date_time | default('') }}" class="updated">le {{ content.posted_at_formatted | default(date_time | default('') | date(format='%d %B %Y à %H:%M')) }}</time>.</span>
+{%- endmacro -%}
+
+{%- macro news_posted_by(news, current_account=none, current_user=none) -%}
+  {%- set fallback = news.author_name | default('Anonyme') if not (news.node is defined and news.node and news.node.user_id) else 'Anonyme' -%}
+  {{ posted_by(news, current_account, current_user, fallback) }}
+  {%- if news.edited_by is defined and news.edited_by and news.edited_by | length > 0 %}
+<span class="edited_by_spanblock">Édité par <span class="edited_by">{% for u in news.edited_by %}{% if not loop.first %}{% if loop.last %} et {% else %}, {% endif %}{% endif %}<a href="{{ user_path(u) }}">{{ u.name }}</a>{% endfor %}</span>.</span>
+  {%- endif -%}
+  {%- if news.moderator is defined and news.moderator %}
+<span class="moderated_by_spanblock">Modéré par <a href="{{ user_path(news.moderator) }}">{{ news.moderator.name }}</a>.</span>
+  {%- endif -%}
+{%- endmacro -%}

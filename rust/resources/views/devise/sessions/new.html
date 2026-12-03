@@ -1,0 +1,13 @@
+{% extends "layouts.application" %}
+
+{% block content %}
+<main id="contents" role="main">
+  <h1>Se connecter</h1>
+  <p>
+    <strong>Attention&nbsp;:</strong>
+    l’identifiant et le mot de passe sont <strong>sensibles à la casse</strong>. Respectez les majuscules et minuscules pour ces deux champs. <strong>L’adresse de courriel n'est pas l’identifiant</strong>.
+  </p>
+  {% with id_suffix = "" %}{% include "devise.sessions._new" %}{% endwith %}
+  {% include "devise.shared._links" %}
+</main>
+{% endblock %}

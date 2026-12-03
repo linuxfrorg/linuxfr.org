@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+  {%- set _head_title %}{% block title %}{% if titles is defined and titles %}{{ titles | join(' - ') | safe }}{% elif title is defined and title %}{{ title | safe }}{% else %}LinuxFr.org{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_author %}{% block author %}{% if author is defined and author %}{{ author }}{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_description %}{% block description %}{% if description is defined and description %}{{ description }}{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_keywords %}{% block keywords %}{% if keywords is defined and keywords %}{% if keywords is sequence and keywords is not string %}{{ keywords | join(', ') }}{% else %}{{ keywords }}{% endif %}{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_dont_index %}{% block dont_index %}{% if dont_index is defined and dont_index %}1{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_feeds %}{% block feeds %}{% if feeds is defined and feeds %}{% for link, ftitle in feeds %}<link rel="alternate" type="application/atom+xml" title="{{ ftitle }}" href="{{ link }}" />{% endfor %}{% endif %}{% endblock %}{% endset -%}
+  {%- set _head_links %}{% block links %}{% if links is defined and links %}{% for link, rel in links %}<link rel="{{ rel }}" href="{{ link }}" />{% endfor %}{% endif %}{% endblock %}{% endset -%}
+  {% include "layouts._head" %}
+  <body{% if body_attr is defined and body_attr %}{% if body_attr.class is defined and body_attr.class %} class="{{ body_attr.class }}"{% endif %}{% if body_attr.id is defined and body_attr.id %} id="{{ body_attr.id }}"{% endif %}{% endif %}>
+    <div id="top"></div>
+    {% with home = false %}{% include "layouts._site" %}{% endwith %}
+    {% set _sidebar_column %}{% block column %}{% endblock %}{% endset %}
+    {% include "layouts._sidebar" %}
+    <section id="container" class="container">
+      {% if flash is defined and flash %}
+        {% for type in ["alert", "notice"] %}
+          {% if flash[type] is defined and flash[type] %}
+            <div class="{{ type }}">{{ flash[type] }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+      <footer>
+        <p><a class="scroll" href="#top">Revenir en haut de page</a></p>
+      </footer>
+    </section>
+    {% include "layouts._footer" %}
+    <script src="/assets/application.js"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier un forum - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier un forum</h1>
+
+<form action="/admin/forums/{{ forum.slug | default(forum.cached_slug | default(forum.id)) }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.forums._form" %}
+</form>
+{% endblock %}

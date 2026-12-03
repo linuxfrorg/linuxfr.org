@@ -1,0 +1,7 @@
+<form action="/redaction/paragraphs/{{ paragraph.id }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  <textarea spellcheck="true" class="markItUp" name="paragraph[wiki_body]" id="paragraph_wiki_body">{{ paragraph.wiki_body | default('') }}</textarea>
+  <button class="cancel" data-url="/redaction/paragraphs/{{ paragraph.id }}/unlock" type="button">Annuler</button>
+  <input type="submit" name="commit" value="OK" />
+</form>

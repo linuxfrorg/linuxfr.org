@@ -1,0 +1,34 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les sites amis - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Les sites amis</h1>
+
+<p><a href="/admin/sites_amis/new">Ajouter un site ami</a></p>
+
+{% if friend_sites | length == 0 %}
+  <p>Aucun site ami</p>
+{% else %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Adresse</th>
+      <th>Actions</th>
+    </tr>
+    {% for site in friend_sites %}
+      <tr>
+        <td>{{ site.title }}</td>
+        <td><a href="{{ site.url }}">{{ site.url }}</a></td>
+        <td>
+          {{ button_to("↑", "/admin/sites_amis/" ~ site.id ~ "/higher") }}
+          {{ button_to("↓", "/admin/sites_amis/" ~ site.id ~ "/lower") }}
+          <a href="/admin/sites_amis/{{ site.id }}/edit">Modifier</a>
+          {{ button_to("Supprimer", "/admin/sites_amis/" ~ site.id, method="delete", confirm="Supprimer le site ami ?", class="delete_button") }}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endif %}
+{% endblock %}

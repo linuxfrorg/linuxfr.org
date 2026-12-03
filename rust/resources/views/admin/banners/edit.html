@@ -1,0 +1,18 @@
+{% extends "layouts.application" %}
+
+{% block title %}Modifier cette bannière - LinuxFr.org{% endblock %}
+
+{% block content %}
+<h1>Modifier cette bannière</h1>
+{% include "admin.banners._warning" %}
+
+<div class="banner">
+  {{ banner.content | default('') | safe }}
+</div>
+
+<form action="/admin/bannieres/{{ banner.id }}" accept-charset="UTF-8" method="post">
+  <input type="hidden" name="_method" value="put" />
+  {{ csrf_field() | safe }}
+  {% include "admin.banners._form" %}
+</form>
+{% endblock %}

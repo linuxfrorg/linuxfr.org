@@ -1,0 +1,15 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import pluralize %}
+
+{% block title %}{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "entrée") }} sur le suivi - LinuxFr.org{% endblock %}
+
+{% block column %}
+  {% include "users._recent" %}
+  {% include "users._nodes" %}
+{% endblock %}
+
+{% block content %}
+<h1>{{ user.name }} a écrit {{ pluralize(nodes_total_count | default(nodes | length), "entrée") }} sur le suivi</h1>
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

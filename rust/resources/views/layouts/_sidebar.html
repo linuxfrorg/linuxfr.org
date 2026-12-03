@@ -1,0 +1,48 @@
+{% from "shared._macros" import user_path, button_to %}
+<aside id="sidebar">
+  <header id="branding"><h1 title="Le logo de LinuxFr.org"><a href="/">LinuxFr.org</a></h1></header>
+  <div class="login box">
+    <h1>{% if current_account is defined and current_account %}<a href="{{ user_path(current_account.user) }}">{{ current_account.login }}</a>{% else %}Se connecter{% endif %}</h1>
+    <div class="new_content">
+      <a href="/proposer-un-contenu">Proposer un contenu</a>
+    </div>
+    {% if current_account is defined and current_account %}
+      <p>
+        Il vous reste
+        <span id="nb_votes">{{ current_account.nb_votes }}</span>
+        avis
+      </p>
+      <ul>
+        <li class="{{ 'has_answers' if current_account.has_answers else 'no_answer' }}">
+          {% if current_account.has_answers %}
+            <img src="/images/icones/chat.svg" alt="Nouveaux !" title="Vous avez reçu des réponses à vos commentaires" width="16px" />
+          {% endif %}
+          <a href="/tableau-de-bord">Mon tableau de bord</a>
+        </li>
+        <li><a href="/tags">Mes contenus étiquetés</a></li>
+        <li><a href="/readings">Les contenus que j’ai lus</a></li>
+        <li><a href="/compte/modifier">Modifier mes préférences</a></li>
+        <li><a href="/stylesheet/modifier">Changer de style</a></li>
+        <li>{{ button_to("Se déconnecter", "/compte/deconnexion", method="post", id="logout") }}</li>
+      </ul>
+    {% else %}
+      {% with id_suffix = "_sidebar" %}{% include "devise.sessions._new" %}{% endwith %}
+      <ul>
+        <li><a href="/compte/inscription">Pas de compte ? S’inscrire…</a></li>
+      </ul>
+    {% endif %}
+  </div>
+  {% if current_account is defined and current_account %}
+    {% include "redaction._box" %}
+    {% if current_account.board_in_sidebar is defined and current_account.board_in_sidebar %}
+      {% include "boards._box" %}
+    {% endif %}
+    {% if current_account.amr is defined and current_account.amr %}
+      {% include "moderation._box" %}
+    {% endif %}
+    {% if current_account.admin is defined and current_account.admin %}
+      {% include "admin._box" %}
+    {% endif %}
+  {% endif %}
+  {% if _sidebar_column is defined and _sidebar_column %}{{ _sidebar_column | safe }}{% endif %}
+</aside>

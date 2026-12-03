@@ -1,0 +1,17 @@
+{% extends "layouts.application" %}
+{% from "shared._macros" import button_to %}
+
+{% block title %}Les derniers contenus que j’ai lus - LinuxFr.org{% endblock %}
+
+{% block column %}
+  <div id="readings_box" class="box">
+    <h1>Mes lectures</h1>
+    {{ button_to("Tout oublier", "/readings", method="delete", class="delete_button") }}
+  </div>
+{% endblock %}
+
+{% block content %}
+<h1>Les derniers contenus que j’ai lus</h1>
+{% set items = nodes %}
+{% include "shared._paginated_section" %}
+{% endblock %}

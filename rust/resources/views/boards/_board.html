@@ -1,0 +1,30 @@
+{%- set norloge_val = board.norloge if (board.norloge is defined and board.norloge) else (board.created_at | date(format='%H:%M:%S')) -%}
+{% if not (is_large is defined and is_large) %}
+  <p class="chat" id="board-{{ board.id }}">
+    <span class="board-left" title="{{ board.user_agent }}">
+      <time class="norloge" datetime="{{ board.created_at }}" norloge="{{ norloge_val }}">{{ norloge_val }}</time>
+      <b>{{ board.user_link | safe }}</b>
+    </span>
+    <span class="board-right">{{ board.message | safe }}</span>
+  </p>
+{% else %}
+  <div class="chat" id="board-{{ board.id }}">
+    <img class="avatar" alt="" src="{{ board.avatar_url }}" />
+    <div>
+      <div class="board-left">
+        <time class="norloge" datetime="{{ board.created_at }}" norloge="{{ norloge_val }}">
+          {% if board.created_at_today is defined and board.created_at_today %}
+            Aujourd’hui,
+          {% elif board.time_ago_in_words is defined and board.time_ago_in_words %}
+            Il y a {{ board.time_ago_in_words }},
+          {% else %}
+            {{ board.created_at | for_humans }},
+          {% endif %}
+          {{ board.created_at | date(format='%Hh%M') }}
+        </time>
+      </div>
+      <div class="user_link">{{ board.user_link | safe }}</div>
+      <div class="message board-right">{{ board.message | safe }}</div>
+    </div>
+  </div>
+{% endif %}

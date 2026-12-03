@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Autoriser une application</title>
+    <link rel="stylesheet" href="/assets/application.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body id="oauth-authorize">
+    <div id="top"></div>
+    {% with home = true %}{% include "layouts._site" %}{% endwith %}
+    {% set _sidebar_column %}{% block column %}{% endblock %}{% endset %}
+    {% include "layouts._sidebar" %}
+    <section id="container" class="container">
+      {% if flash is defined and flash %}
+        {% for type in ["alert", "notice"] %}
+          {% if flash[type] is defined and flash[type] %}
+            <div class="{{ type }}">{{ flash[type] }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </section>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{% from "shared._macros" import messages_on_error %}
+{{ messages_on_error(friend_site) }}
+
+<p>
+  <label for="friend_site_title">Nom du site</label>
+  <input autocomplete="off" required="required" type="text" value="{{ friend_site.title | default(old('friend_site.title', '')) }}" name="friend_site[title]" id="friend_site_title" />
+</p>
+<p>
+  <label for="friend_site_url">Adresse</label>
+  <input autocomplete="off" required="required" type="url" value="{{ friend_site.url | default(old('friend_site.url', '')) }}" name="friend_site[url]" id="friend_site_url" />
+</p>
+<p>
+  <input type="submit" name="commit" value="Envoyer" />
+</p>

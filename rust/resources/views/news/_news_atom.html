@@ -1,0 +1,40 @@
+{%- from "shared._macros" import cc_url -%}
+{%- set base_url = public_url | default('https://linuxfr.org') -%}
+{%- set news_slug = news.slug | default(news.cached_slug | default(news.id)) -%}
+{%- set url = base_url ~ '/news/' ~ news_slug -%}
+{%- set news_node = news.node if (news.node is defined and news.node) else news -%}
+{%- set entry_html -%}
+<div>{{ news.body | default('') | safe }}</div><ul>{% for l in news.links | default([]) %}<li>lien nᵒ&nbsp;{{ loop.index }} : <a title="{{ l.url }}" hreflang="{{ l.lang }}" href="{{ base_url }}/redirect/{{ l.id }}">{{ l.title }}</a></li>{% endfor %}</ul><div>{{ news.second_part | default('') | safe }}</div>{% if news.published is defined and news.published %}<div><a href="{{ url }}.epub">Télécharger ce contenu au format EPUB</a></div>{% endif %}    <p>
+      <strong>Commentaires&nbsp;:</strong>
+      <a href="{{ base_url }}/nodes/{{ news_node.id }}/comments.atom">voir le flux Atom</a>
+      <a href="{{ url }}#comments">ouvrir dans le navigateur</a>
+    </p>
+{%- endset -%}
+  <entry>
+    <id>tag:linuxfr.org,2005:News/{{ news.id }}</id>
+    <published>{{ news_node.created_at | default(news.created_at | default('')) }}</published>
+    <updated>{{ news.updated_at | default('') }}</updated>
+    <link rel="alternate" type="text/html" href="{{ url }}"/>
+    <title>{{ news.title }}</title>
+    {% if news_node.cc_licensed is defined and news_node.cc_licensed -%}
+    <rights>Licence CC&nbsp;By‑SA {{ cc_url(news) }}</rights>
+    {% endif -%}
+    <content type="html">{{ entry_html }}</content>
+    {% if news.author_name is defined and news.author_name and news.author_name != (collective_name | default('Collectif')) -%}
+    <author>
+      <name>{{ news.author_name }}</name>
+    </author>
+    {% endif -%}
+    {% for attendee in news.edited_by | default([]) -%}
+    <author>
+      <name>{{ attendee.name }}</name>
+    </author>
+    {% endfor -%}
+    <category term="{{ news.section.title }}"/>
+    {% for tag in news_node.popular_tags | default([]) -%}
+    <category term="{{ tag.name }}"/>
+    {% endfor -%}
+    {% if news.published is defined and news.published -%}
+    <wfw:commentRss>{{ base_url }}/nodes/{{ news_node.id }}/comments.atom</wfw:commentRss>
+    {% endif -%}
+  </entry>
