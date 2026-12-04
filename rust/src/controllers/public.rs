@@ -1453,19 +1453,59 @@ pub async fn news_index_atom(request: Request) -> laravel::Result<Response> {
     )
 }
 
+fn try_serve_public_file(req_path: &str) -> Option<Response> {
+    let rel = req_path.trim_start_matches('/');
+    if rel.is_empty() || rel.contains("..") || rel.contains('\\') {
+        return None;
+    }
+    let public_root = std::fs::canonicalize("public")
+        .or_else(|_| std::fs::canonicalize("../public"))
+        .ok()?;
+    let target = std::fs::canonicalize(public_root.join(rel)).ok()?;
+    if !target.starts_with(&public_root) || !target.is_file() {
+        return None;
+    }
+    let bytes = std::fs::read(&target).ok()?;
+    let content_type = match target.extension().and_then(|e| e.to_str()).unwrap_or("") {
+        "png" => "image/png",
+        "gif" => "image/gif",
+        "jpg" | "jpeg" => "image/jpeg",
+        "svg" => "image/svg+xml",
+        "webp" => "image/webp",
+        "ico" => "image/x-icon",
+        "css" => "text/css; charset=utf-8",
+        "js" => "application/javascript; charset=utf-8",
+        "html" => "text/html; charset=utf-8",
+        "txt" => "text/plain; charset=utf-8",
+        "woff" => "font/woff",
+        "woff2" => "font/woff2",
+        "ttf" => "font/ttf",
+        "eot" => "application/vnd.ms-fontobject",
+        _ => "application/octet-stream",
+    };
+    Some(([(header::CONTENT_TYPE, content_type)], bytes).into_response())
+}
+
 pub async fn news_calendar(
     Params((year_str, month_str, day_str)): Params<(String, String, String)>,
     request: Request,
 ) -> laravel::Result<Response> {
-    let Ok(year) = year_str.parse::<i16>() else { return Ok(error_404()) };
-    if !(1900..=2099).contains(&year) {
-        return Ok(error_404());
-    }
-    let Ok(month) = month_str.parse::<i8>() else { return Ok(error_404()) };
-    let Ok(day) = day_str.parse::<i8>() else { return Ok(error_404()) };
-    let Ok(date) = Date::new(year, month, day) else {
+    let parsed = (|| -> Option<Date> {
+        let year = year_str.parse::<i16>().ok()?;
+        if !(1900..=2099).contains(&year) {
+            return None;
+        }
+        let month = month_str.parse::<i8>().ok()?;
+        let day = day_str.parse::<i8>().ok()?;
+        Date::new(year, month, day).ok()
+    })();
+    let Some(date) = parsed else {
+        if let Some(resp) = try_serve_public_file(request.path()) {
+            return Ok(resp);
+        }
         return Ok(error_404());
     };
+    let (year, month, day) = (date.year(), date.month(), date.day());
 
     let paris = TimeZone::get("Europe/Paris").unwrap_or(TimeZone::UTC);
     let start_ts = date

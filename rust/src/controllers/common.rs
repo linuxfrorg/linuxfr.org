@@ -347,7 +347,7 @@ pub async fn build_layout_context(request: &Request) -> laravel::Result<LayoutCo
 
     let logo_image = match redis::get(LogoKeys::REDIS_KEY).await {
         Ok(Some(url)) if !url.is_empty() => url,
-        _ => "/images/logos/default.png".to_string(),
+        _ => "/images/logos/Logo.png".to_string(),
     };
 
     let footer_comments = Comment::footer().await.unwrap_or_default();

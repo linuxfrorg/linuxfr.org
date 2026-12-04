@@ -1,7 +1,7 @@
 <head>
   <meta charset="utf-8" />
   <title>{% if _head_title is defined and _head_title %}{{ _head_title | safe }}{% elif titles is defined and titles %}{{ titles | join(' - ') | safe }}{% elif title is defined and title %}{{ title | safe }}{% else %}LinuxFr.org{% endif %}</title>
-  <style type="text/css">header#branding h1 { background-image: url({{ logo_image | default('/images/logos/default.png') }}) }</style>
+  <style type="text/css">header#branding h1 { background-image: url({{ logo_image | default('/images/logos/Logo.png') }}) }</style>
   {%- if current_stylesheet is defined and current_stylesheet -%}
     {%- set ss = current_stylesheet -%}
   {%- elif current_account is defined and current_account and current_account.stylesheet_url is defined and current_account.stylesheet_url -%}
