@@ -33,6 +33,25 @@ const PER_PAGE: i64 = 15;
 // =============================================================================
 
 pub fn register_routes(route: &mut Router) {
+    // Static UTF-8 HTML files under public/ (ensures `; charset=utf-8` on legacy HTML without <meta charset>)
+    for static_html_path in [
+        "/deontologie.html",
+        "/association/reglement.html",
+        "/association/reglement.old.html",
+        "/association/statuts.html",
+        "/association/statuts.old.html",
+        "/association/statuts.old2009.html",
+        "/association/publication-judiciaire.html",
+        "/images/logos/index.html",
+        "/images/dessins/concours_antidrm/galerie.html",
+        "/images/dessins/concours_antidrm/protection_des_livres/licence.html",
+        "/errors/400.html",
+        "/errors/403.html",
+        "/errors/500.html",
+    ] {
+        route.get(static_html_path, static_public_html);
+    }
+
     // Home
     route.get("/", home_index);
 
@@ -1451,6 +1470,10 @@ pub async fn news_index_atom(request: Request) -> laravel::Result<Response> {
         &ctx,
         json!({ "nodes": nodes }),
     )
+}
+
+pub async fn static_public_html(request: Request) -> Response {
+    try_serve_public_file(request.path()).unwrap_or_else(error_404)
 }
 
 fn try_serve_public_file(req_path: &str) -> Option<Response> {
