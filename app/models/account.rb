@@ -279,7 +279,7 @@ class Account < ActiveRecord::Base
   end
 
   def daily_karma
-    self.karma += $redis.get("users/#{self.user_id}/diff_karma").to_i
+    self.karma = [self.karma + $redis.get("users/#{self.user_id}/diff_karma").to_i, 16383].min
     $redis.del("users/#{self.user_id}/diff_karma")
     self.nb_votes = [3 + karma / 10, 100].min
     update_karma_bounds
