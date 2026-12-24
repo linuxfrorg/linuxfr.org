@@ -500,7 +500,8 @@ qui sont authentifiées sur le site.</p>
 <li>karma par défaut : 20 ;</li>
 <li>note « pertinent » : +1 ;</li>
 <li>note « inutile » : -1 ;</li>
-<li>dépêche publiée : +50 (pour l’auteur).</li>
+<li>dépêche publiée : +50 (pour l’auteur ou l’autrice) ;</li>
+<li>karma maximal : 16383 (limite arbitraire de <em>2<sup>14</sup>-1</em>).</li>
 </ul>
 
 <p>Le karma augmente donc lorsque l’on reçoit des notes « pertinent »
@@ -546,9 +547,7 @@ publie des dépêches.</p>
 <tr><td>10 à 99</td><td>0 (exception pour les forums : 1)</td></tr>
 <tr><td>100 à 999</td><td>1</td></tr>
 <tr><td>1000 à 9999</td><td>2</td></tr>
-<tr><td>10000 à 99999</td><td>3</td></tr>
-<tr><td>…</td><td>… (nombre de chiffres moins 2)</td></tr>
-<tr><td>10 milliards</td><td>10</td></tr>
+<tr><td>10000 à 16383</td><td>3</td></tr>
 </tbody>
 </table>
 
