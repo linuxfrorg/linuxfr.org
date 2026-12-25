@@ -53,6 +53,13 @@ class User < ActiveRecord::Base
     find_by(name: "Collectif")
   end
 
+  # Tells if the user has a visible content: news, diary, bookmark, or
+  # comment.
+  def contributor?
+    nodes.visible.where(content_type: %w(News Diary Bookmark)).exists? ||
+      comments.published.joins(:node).merge(Node.visible).exists?
+  end
+
 ### SEO ###
 
   extend FriendlyId

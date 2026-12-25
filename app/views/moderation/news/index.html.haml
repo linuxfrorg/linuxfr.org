@@ -9,6 +9,14 @@
       = link_to news.title, [:moderation, news]
       %span.votes #{news.nb_voters_for} / #{news.nb_voters_against}
 
+%h2 Journaux et liens à valider
+- if @pending_contents.empty?
+  %p Aucun journal ou lien en attente de validation.
+- else
+  %ul
+    = list_of(@pending_contents) do |content|
+      = link_to "#{content.class.type} : #{content.title}", [content.owner, content]
+
 %h2 Dépêches en cours de rédaction
 - if @drafts.empty?
   %p Aucune dépêche en cours de rédaction

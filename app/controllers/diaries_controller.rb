@@ -3,7 +3,7 @@ class DiariesController < ApplicationController
   before_action :authenticate_account!, except: [:index, :show]
   before_action :find_diary, except: [:index, :new, :create]
   after_action  :marked_as_read, only: [:show], if: :account_signed_in?
-  after_action  :expire_cache, only: [:create, :update, :destroy, :move]
+  after_action  :expire_cache, only: [:create, :update, :destroy, :move, :approve]
   caches_page   :index, if: Proc.new { |c| c.request.format.atom? && c.request.ssl? && c.request.host == c.request.host.downcase }
   respond_to :html, :atom, :md
 
@@ -49,7 +49,11 @@ class DiariesController < ApplicationController
     path = user_diary_path(@user, @diary, format: params[:format])
     redirect_to path, status: 301 if request.path != path
     headers['Link'] = %(<#{user_diary_url @user, @diary}>; rel="canonical")
-    flash.now[:alert] = "Attention, ce journal a été supprimé et n’est visible que par l’équipe d'administration" unless @diary.visible?
+    if @diary.pending?
+      flash.now[:alert] = "Ce journal est en attente de validation par l’équipe de modération"
+    elsif !@diary.visible?
+      flash.now[:alert] = "Attention, ce journal a été supprimé et n’est visible que par l’équipe d'administration"
+    end
   end
 
   def edit
@@ -72,6 +76,15 @@ class DiariesController < ApplicationController
     @diary.mark_as_deleted
     Board.amr_notification("Le journal #{user_diary_url @user, @diary} a été supprimé par #{current_user.name} #{user_url(current_user)}")
     redirect_to diaries_url, notice: "Le journal a bien été supprimé"
+  end
+
+  def approve
+    enforce_update_permission(@diary)
+    if @diary.pending?
+      @diary.approve!
+      Board.amr_notification("Le journal #{user_diary_url @user, @diary} a été validé par #{current_user.name} #{user_url(current_user)}")
+    end
+    redirect_to [@user, @diary], notice: "Le journal a bien été validé"
   end
 
   def convert

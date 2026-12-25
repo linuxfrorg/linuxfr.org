@@ -2,4 +2,7 @@
   - title @diary.title
   - meta_for @diary
   = render @diary
+  - if @diary.pending? && current_account && current_account.amr?
+    = button_to "Valider", approve_user_diary_path(user_id: @diary.owner, id: @diary), class: "ok_button"
+    = button_to "Supprimer", [@diary.owner, @diary], method: :delete, data: { confirm: "Confirmez‑vous vouloir supprimer ce journal ?" }, class: "delete_button"
   = render @diary.node

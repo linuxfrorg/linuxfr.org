@@ -2,4 +2,7 @@
   - title @bookmark.title
   - meta_for @bookmark
   = render @bookmark
+  - if @bookmark.pending? && current_account && current_account.amr?
+    = button_to "Valider", approve_user_bookmark_path(user_id: @bookmark.owner, id: @bookmark), class: "ok_button"
+    = button_to "Supprimer", [@bookmark.owner, @bookmark], method: :delete, data: { confirm: "Confirmez‑vous vouloir supprimer ce lien ?" }, class: "delete_button"
   = render @bookmark.node

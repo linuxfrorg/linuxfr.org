@@ -4,6 +4,12 @@
 
   =h1 "Votre tableau de bord"
 
+  - pending = current_user.diaries.where(pending: true).to_a + current_user.bookmarks.where(pending: true).to_a
+  - unless pending.empty?
+    %h2 Vos contenus en attente de validation
+    %ul
+      = list_of(pending) do |content|
+        = link_to "#{content.class.type} : #{content.title}", [current_user, content]
   = render 'drafts'
   = render 'candidates'
   = render 'nodes', contents: @nodes

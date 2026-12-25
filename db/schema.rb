@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_07_14_144200) do
+ActiveRecord::Schema.define(version: 2026_12_25_000001) do
 
   create_table "accounts", id: :integer, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
     t.integer "user_id"
@@ -61,8 +61,10 @@ ActiveRecord::Schema.define(version: 2026_07_14_144200) do
     t.string "lang", limit: 2, null: false
     t.datetime "created_at"
     t.datetime "updated_at"
+    t.boolean "pending", default: false, null: false
     t.index ["cached_slug"], name: "index_bookmarks_on_cached_slug"
     t.index ["owner_id"], name: "index_bookmarks_on_owner_id"
+    t.index ["pending"], name: "index_bookmarks_on_pending"
   end
 
   create_table "categories", id: :integer, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
@@ -100,9 +102,11 @@ ActiveRecord::Schema.define(version: 2026_07_14_144200) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.integer "converted_news_id"
+    t.boolean "pending", default: false, null: false
     t.index ["cached_slug"], name: "index_diaries_on_cached_slug"
     t.index ["converted_news_id"], name: "fk_diaries_on_converted_news_id"
     t.index ["owner_id"], name: "index_diaries_on_owner_id"
+    t.index ["pending"], name: "index_diaries_on_pending"
   end
 
   create_table "forums", id: :integer, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci", force: :cascade do |t|
