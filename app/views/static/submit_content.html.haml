@@ -42,13 +42,14 @@
       -else
         les personnes authentifiées peuvent également proposer les contenus suivants :
     %hr
-
-    .authenticated_only
-      %h2 Les journaux
-      %p
-        Les journaux sont destinés aux discussions et aux informations qui n’auraient pas leur place en tant que dépêches.
-      %p
-        = link_to "Je souhaite écrire un journal", "/journaux/nouveau"
+ 
+    -if account.can_post_on_diaries?
+      .authenticated_only
+        %h2 Les journaux
+        %p
+          Les journaux sont destinés aux discussions et aux informations qui n’auraient pas leur place en tant que dépêches.
+        %p
+          = link_to "Je souhaite écrire un journal", "/journaux/nouveau"
 
     .authenticated_only
       %h2 Les forums

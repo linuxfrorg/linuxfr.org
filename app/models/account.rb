@@ -225,7 +225,19 @@ class Account < ActiveRecord::Base
   end
 
   def can_post_on_board?
-    active_for_authentication? && !plonked? && karma > 0
+    active_for_authentication? && !plonked? && karma > min_karma_for_board
+  end
+
+  def can_post_on_bookmarks?
+    active_for_authentication? && karma > min_karma_for_bookmarks
+  end
+
+  def can_post_on_diaries?
+    active_for_authentication? && karma > min_karma_for_diaries
+  end
+
+  def can_post_on_wiki_pages?
+    active_for_authentication? && karma > min_karma_for_wiki_pages
   end
 
   def tag(node, tags)
@@ -268,6 +280,22 @@ class Account < ActiveRecord::Base
 
   def self.default_karma
     column_defaults['karma']
+  end
+
+  def self.min_karma_for_board
+    0
+  end
+
+  def self.min_karma_for_bookmarks
+    0
+  end
+
+  def self.min_karma_for_diaries
+    0
+  end
+
+  def self.min_karma_for_wiki_pages
+    default_karma
   end
 
   def update_karma_bounds

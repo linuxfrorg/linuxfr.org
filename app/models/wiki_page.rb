@@ -76,11 +76,11 @@ class WikiPage < Content
 ### ACL ###
 
   def creatable_by?(account)
-    account.karma > Account.default_karma
+    account.can_post_on_wiki_pages?
   end
 
   def updatable_by?(account)
-    account.karma > Account.default_karma
+    account.karma > WikiPage.min_karma
   end
 
   def destroyable_by?(account)

@@ -70,7 +70,7 @@ class Bookmark < Content
 ### ACL ###
 
   def creatable_by?(account)
-    account.karma > 0
+    account.can_post_on_bookmarks?
   end
 
   def updatable_by?(account)

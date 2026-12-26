@@ -52,7 +52,7 @@ class Diary < Content
 ### ACL ###
 
   def creatable_by?(account)
-    account.karma > 0
+    account.can_post_on_diaries?
   end
 
   def updatable_by?(account)
