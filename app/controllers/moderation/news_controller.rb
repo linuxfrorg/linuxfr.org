@@ -11,6 +11,7 @@ class Moderation::NewsController < ModerationController
     @refused = News.refused.order("updated_at DESC").limit(15)
     @polls   = Poll.draft
     @boards  = Board.all(Board.amr)
+    @pending_contents = Diary.where(pending: true).order(:id).to_a + Bookmark.where(pending: true).order(:id).to_a
   end
 
   def show

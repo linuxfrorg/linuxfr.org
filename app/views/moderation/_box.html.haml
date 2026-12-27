@@ -18,6 +18,12 @@
         - if news.urgent?
           = image_tag "/images/icones/warning.svg", alt: "Urgent", title: "La dépêche est urgente", width: "16px"
         = link_to news.title, [:moderation, news]
+  - pending = Diary.where(pending: true).order(:id).to_a + Bookmark.where(pending: true).order(:id).to_a
+  - unless pending.empty?
+    %p Journaux et liens à valider :
+    %ul
+      = list_of(pending) do |content|
+        = link_to "#{content.class.type} : #{content.title}", [content.owner, content]
   %p
     = link_to pluralize(Poll.draft.count, "sondage"), moderation_polls_path
   = render 'boards/boards', boards: Board.limit(12, Board.amr), box: true

@@ -14,11 +14,16 @@ Rails.application.routes.draw do
   resources :users, only: [:show] do
     resources :journaux, controller: "diaries", as: "diaries", except: [:index, :new, :create] do
       member do
+        post :approve
         post :convert
         post :move
       end
     end
-    resources :liens, controller: "bookmarks", as: "bookmarks", except: [:index, :new, :create]
+    resources :liens, controller: "bookmarks", as: "bookmarks", except: [:index, :new, :create] do
+      member do
+        post :approve
+      end
+    end
     member do
       get :news
       get :journaux

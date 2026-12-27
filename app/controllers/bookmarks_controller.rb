@@ -5,7 +5,7 @@ class BookmarksController < ApplicationController
   before_action :authenticate_account!, except: [:index, :show]
   before_action :find_bookmark, except: [:index, :new, :create]
   after_action  :marked_as_read, only: [:show], if: :account_signed_in?
-  after_action  :expire_cache, only: [:create, :update, :destroy, :move]
+  after_action  :expire_cache, only: [:create, :update, :destroy, :move, :approve]
   caches_page   :index, if: Proc.new { |c| c.request.format.atom? && c.request.ssl? && c.request.host == c.request.host.downcase }
   respond_to :html, :atom, :md
 
@@ -51,7 +51,11 @@ class BookmarksController < ApplicationController
     path = user_bookmark_path(@user, @bookmark, format: params[:format])
     redirect_to path, status: 301 if request.path != path
     headers['Link'] = %(<#{user_bookmark_url @user, @bookmark}>; rel="canonical")
-    flash.now[:alert] = "Attention, ce lien a été supprimé et n’est visible que par l’équipe d'administration" unless @bookmark.visible?
+    if @bookmark.pending?
+      flash.now[:alert] = "Ce lien est en attente de validation par l’équipe de modération"
+    elsif !@bookmark.visible?
+      flash.now[:alert] = "Attention, ce lien a été supprimé et n’est visible que par l’équipe d'administration"
+    end
   end
 
   def edit
@@ -74,6 +78,15 @@ class BookmarksController < ApplicationController
     @bookmark.mark_as_deleted
     Board.amr_notification("Le lien #{user_bookmark_url @user, @bookmark} a été supprimé par #{current_user.name} #{user_url(current_user)}")
     redirect_to bookmarks_url, notice: "Le lien a bien été supprimé"
+  end
+
+  def approve
+    enforce_update_permission(@bookmark)
+    if @bookmark.pending?
+      @bookmark.approve!
+      Board.amr_notification("Le lien #{user_bookmark_url @user, @bookmark} a été validé par #{current_user.name} #{user_url(current_user)}")
+    end
+    redirect_to [@user, @bookmark], notice: "Le lien a bien été validé"
   end
 
 protected

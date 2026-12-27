@@ -35,9 +35,41 @@ class Diary < Content
   wikify_attr   :body
   truncate_attr :body
 
+  before_create :hold_for_newcomer
+  after_commit  :notify_pending, on: :create, if: :pending?
+
   def title=(raw)
     raw.strip!
     write_attribute :title, raw
+  end
+
+### Modération ###
+
+  def hold_for_newcomer
+    self.pending = !owner.contributor?
+    true
+  end
+
+  def create_node(attrs={})
+    attrs[:public] = false if pending?
+    super
+  end
+
+  def approve!
+    return unless pending?
+    transaction do
+      update_column(:pending, false)
+      node.make_visible
+    end
+  end
+
+  def mark_as_deleted
+    update_column(:pending, false) if pending?
+    super
+  end
+
+  def notify_pending
+    Board.amr_notification("Le journal #{MY_PUBLIC_URL}/users/#{owner.to_param}/journaux/#{to_param} attend une validation")
   end
 
 ### SEO ###
@@ -61,6 +93,14 @@ class Diary < Content
 
   def destroyable_by?(account)
     account.moderator? || account.admin?
+  end
+
+  def viewable_by?(account)
+    super || (pending? && account && (account.amr? || account.user_id == owner_id))
+  end
+
+  def commentable_by?(account)
+    !pending? && super
   end
 
 ### Moving ###

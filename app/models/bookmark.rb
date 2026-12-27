@@ -40,6 +40,9 @@ class Bookmark < Content
     bookmark.link = UriValidator.after_validation(bookmark.link);
   end
 
+  before_create :hold_for_newcomer
+  after_commit  :notify_pending, on: :create, if: :pending?
+
   def title=(raw)
     raw.strip!
     write_attribute :title, raw
@@ -47,6 +50,7 @@ class Bookmark < Content
 
   def create_node(attrs={})
     attrs[:cc_licensed] = false
+    attrs[:public] = false if pending?
     super
   end
 
@@ -56,6 +60,30 @@ class Bookmark < Content
 
   def alternative_formats
     false
+  end
+
+### Modération ###
+
+  def hold_for_newcomer
+    self.pending = !owner.contributor?
+    true
+  end
+
+  def approve!
+    return unless pending?
+    transaction do
+      update_column(:pending, false)
+      node.make_visible
+    end
+  end
+
+  def mark_as_deleted
+    update_column(:pending, false) if pending?
+    super
+  end
+
+  def notify_pending
+    Board.amr_notification("Le lien #{MY_PUBLIC_URL}/users/#{owner.to_param}/liens/#{to_param} attend une validation")
   end
 
 ### SEO ###
@@ -79,6 +107,14 @@ class Bookmark < Content
 
   def destroyable_by?(account)
     account.moderator? || account.admin?
+  end
+
+  def viewable_by?(account)
+    super || (pending? && account && (account.amr? || account.user_id == owner_id))
+  end
+
+  def commentable_by?(account)
+    !pending? && super
   end
 
 end
